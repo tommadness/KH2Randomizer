@@ -61,6 +61,7 @@ class SeedModMenu(KH2Submenu):
         self.start_group()
         self.add_option(settingkey.BATTLE_LEVEL_RANDO)
         self.add_option(settingkey.FORCE_FINAL_FIGHTS_50)
+        self.add_option(settingkey.BATTLE_LEVEL_WORLD_SCALING)
         self.add_option(settingkey.BATTLE_LEVEL_OFFSET)
         self.add_option(settingkey.BATTLE_LEVEL_RANGE)
         self.add_option(settingkey.BATTLE_LEVEL_RANDOM_MIN)
@@ -91,6 +92,7 @@ class SeedModMenu(KH2Submenu):
         settings.observe(settingkey.BATTLE_LEVEL_RANGE, self._btlv_setting_change)
         settings.observe(settingkey.BATTLE_LEVEL_RANDOM_MIN, self._btlv_setting_change)
         settings.observe(settingkey.BATTLE_LEVEL_RANDOM_MAX, self._btlv_setting_change)
+        settings.observe(settingkey.BATTLE_LEVEL_WORLD_SCALING, self._btlv_setting_change)
         settings.observe(settingkey.SOFTLOCK_CHECKING, self.reverse_rando_checking)
         settings.observe(settingkey.KEYBLADES_LOCK_CHESTS, self._keyblade_locking_change)
         settings.observe(settingkey.ABILITY_AP_RANDO, self._ability_ap_rando_change)
@@ -162,6 +164,10 @@ class SeedModMenu(KH2Submenu):
         self.set_option_visibility(
             settingkey.FORCE_FINAL_FIGHTS_50,
             visible=(btlv_setting != BattleLevelOption.NORMAL.name and btlv_setting != BattleLevelOption.SCALE_TO_50.name)
+        )
+        self.set_option_visibility(
+            settingkey.BATTLE_LEVEL_WORLD_SCALING,
+            visible=(btlv_setting == BattleLevelOption.RANDOM_MAX_50.name or btlv_setting == BattleLevelOption.RANDOM_WITHIN_RANGE.name)
         )
 
         self.update_battle_level_display(

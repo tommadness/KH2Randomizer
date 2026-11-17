@@ -1655,6 +1655,17 @@ _all_settings = [
         randomizable=True,
     ),
     Toggle(
+        name=settingkey.BATTLE_LEVEL_WORLD_SCALING,
+        group=SettingGroup.SEED_MODIFIERS,
+        ui_label="Enforce Increasing Level over Visits",
+        shared=True,
+        default=False,
+        tooltip="""
+        Force TWTNW to be the max battle level, and force visits to increase in battle level.
+        """,
+        randomizable=False,
+    ),
+    Toggle(
         name=settingkey.FORCE_FINAL_FIGHTS_50,
         group=SettingGroup.SEED_MODIFIERS,
         ui_label="Force Final Fights to Level 50",
@@ -3434,6 +3445,7 @@ _all_settings = [
             },
         shared=True,
         default="default",
+        randomizable=True,
         tooltip="Type of hint changes for coop",
     ),
     Toggle(
@@ -3457,6 +3469,7 @@ _all_settings = [
             },
         shared=True,
         default=HintType.SPOILER,
+        randomizable=True,
         tooltip="What hint system should player 1 use?",
     ),    
     SingleSelect(
@@ -3472,6 +3485,7 @@ _all_settings = [
             },
         shared=True,
         default=HintType.SPOILER,
+        randomizable=True,
         tooltip="What hint system should player 2 use?",
     ),
     SingleSelect(
@@ -3766,6 +3780,10 @@ def randomize_settings(real_settings_object: SeedSettings, randomizable_settings
     if settingkey.KEYBLADE_MIN_STAT in random_choices and settingkey.KEYBLADE_MAX_STAT in random_choices:
         if random_choices[settingkey.KEYBLADE_MIN_STAT] > random_choices[settingkey.KEYBLADE_MAX_STAT]:
             random_choices[settingkey.KEYBLADE_MAX_STAT] = random_choices[settingkey.KEYBLADE_MIN_STAT]
+
+    if real_settings_object.get(settingkey.COOP_HINTS_ENABLED) and \
+        (settingkey.PROGRESSION_HINTS in randomizable_settings or not real_settings_object.get(settingkey.PROGRESSION_HINTS)):
+        random_choices[settingkey.PROGRESSION_HINTS.name] = True
 
     for r in randomizable_settings:
         # print(f"{r.name} : {random_choices[r.name]}")

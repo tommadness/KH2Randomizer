@@ -104,6 +104,7 @@ class BtlvViewer():
             battle_level_random_min_max: tuple[int, int],
             location_spheres: dict[KH2Location,int],
             regular_rando: bool = True,
+            enforce_world_difficulty_scaling: bool = False
     ):
         self.random_option = setting_name
         self.battle_level_range = battle_level_range
@@ -121,9 +122,13 @@ class BtlvViewer():
         elif self.random_option == BattleLevelOption.RANDOM_WITHIN_RANGE.name:
             self._make_btlv_vanilla()
             self._variance_btlv()
+            if enforce_world_difficulty_scaling:
+                self._enforce_first_visit_lowest_and_twtnw_max(battle_level_random_max)
         elif self.random_option == BattleLevelOption.RANDOM_MAX_50.name:
             battle_level_random_min, battle_level_random_max = battle_level_random_min_max
             self._pure_random_btlv(battle_level_random_min, battle_level_random_max)
+            if enforce_world_difficulty_scaling:
+                self._enforce_first_visit_lowest_and_twtnw_max(battle_level_random_max)
         elif self.random_option == BattleLevelOption.SCALE_TO_50.name:
             self._make_btlv_vanilla()
             self._scale_btlv(50)
@@ -234,6 +239,21 @@ class BtlvViewer():
                 btlv_change = sphere_levels[sphere_of_location]
                 self._set_battle_level(world, visit_flag_list[visit_number][0], visit_number, btlv_change)
         
+
+    def _enforce_first_visit_lowest_and_twtnw_max(self, max_battle_level: int = 50):
+        # guarantee each world's first visit is strictly lower than its later visits, no visit exceeds the max,
+        # and TWTNW is set to the max battle level
+        max_battle_level = min(max(max_battle_level, 2), 99)
+        for world, visit_flag_list in self.visit_flags.items():
+            if world == locationType.TWTNW:
+                for visit_number in range(len(visit_flag_list)):
+                    self._set_battle_level(world, visit_flag_list[visit_number][0], visit_number, max_battle_level)
+                continue
+            current_btlvs = sorted(min(level, max_battle_level) for level in self.get_battle_levels(world))
+            first_level = min(current_btlvs[0], max_battle_level - 1) if len(current_btlvs) > 1 else current_btlvs[0]
+            new_btlvs = [first_level] + [max(level, first_level + 1) for level in current_btlvs[1:]]
+            for visit_number in range(len(visit_flag_list)):
+                self._set_battle_level(world, visit_flag_list[visit_number][0], visit_number, new_btlvs[visit_number])
 
     def _offset_btlv(self,btlv_change):
         for world,visit_flag_list in self.visit_flags.items():

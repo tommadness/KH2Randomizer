@@ -927,6 +927,8 @@ class HintUtils:
                     "Text": all_data[index].hint_text,
                     "PathDistances": all_data[index].distance_value,
                 }
+                if all_data[index].distance_value is not None:
+                    report_assignments[report_number]["PathDistances"] = all_data[index].distance_value
             if len(report_numbers) == len(report_assignments):
                 return report_assignments
 

@@ -332,6 +332,7 @@ class SeedZip:
             battle_level_random_min_max=settings.battle_level_random_min_max,
             location_spheres=self.location_spheres,
             regular_rando=settings.regular_rando,
+            enforce_world_difficulty_scaling=settings.enforce_world_difficulty_scaling,
         )
         battle_level_spoiler = btlv.get_spoiler()
         journal_hints_spoiler = {}
@@ -624,6 +625,7 @@ class SeedZip:
             battle_level_random_min_max=settings.battle_level_random_min_max,
             location_spheres=self.location_spheres,
             regular_rando=settings.regular_rando,
+            enforce_world_difficulty_scaling=settings.enforce_world_difficulty_scaling,
         )
         if (
             (btlv_option_name == BattleLevelOption.NORMAL.name)

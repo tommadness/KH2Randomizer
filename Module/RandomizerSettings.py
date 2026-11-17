@@ -226,6 +226,7 @@ class RandomizerSettings:
             ui_settings.get(settingkey.BATTLE_LEVEL_RANDOM_MAX)
         )
         self.force_final_fights_level50 = self.battle_level_rando != BattleLevelOption.NORMAL.name and self.battle_level_rando != BattleLevelOption.SCALE_TO_50.name and ui_settings.get(settingkey.FORCE_FINAL_FIGHTS_50)
+        self.enforce_world_difficulty_scaling = ui_settings.get(settingkey.BATTLE_LEVEL_WORLD_SCALING)
 
         self.starting_inventory_ids: list[int] = []
         self.starting_inventory_ids.extend([int(value) for value in ui_settings.get(settingkey.STARTING_KEYBLADES)])
@@ -340,7 +341,7 @@ class RandomizerSettings:
         self.fifty_ap: bool = ui_settings.get(settingkey.FIFTY_AP_BOOSTS)
         self.hintsType: str = ui_settings.get(settingkey.HINT_SYSTEM)
         # TODO(zaktherobot): Pipe in a new settings key for this
-        self.augmented_path_hints: bool = False
+        self.augmented_path_hints: bool = True
         self.reportDepth = locationDepth(ui_settings.get(settingkey.REPORT_DEPTH))
         self.proofDepth = locationDepth(ui_settings.get(settingkey.PROOF_DEPTH))
         self.promiseCharmDepth = locationDepth(ui_settings.get(settingkey.PROMISE_CHARM_DEPTH))
