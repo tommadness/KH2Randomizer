@@ -56,6 +56,10 @@ class RewardLocationsMenu(KH2Submenu):
         self.end_group('Misc Locations')
 
         self.start_group()
+        self.add_option(settingkey.PUZZLE_PIECE_RANDO)
+        self.end_group('Puzzle Pieces')
+
+        self.start_group()
         self.add_option(settingkey.REMOVE_POPUPS)
         self.end_group()
         self.end_column()

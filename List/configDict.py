@@ -38,6 +38,7 @@ class locationType(StrEnum):
     Free = "Garden of Assemblage"
     Critical = "Critical Bonuses"
     Puzzle = "Puzzle"
+    PuzzlePiece = "Puzzle Pieces"
     WeaponSlot = "Slot"
     TTR = "Transport to Remembrance"
     SYNTH = "Synthesis"
@@ -61,6 +62,7 @@ class locationCategory(StrEnum):
     MASTERLEVEL = "Master Level"
     FINALLEVEL = "Final Level"
     WEAPONSLOT = "Weapon Slot"
+    PUZZLEPIECE = "Puzzle Piece"
 
     @staticmethod
     def bonus_categories():

@@ -182,6 +182,11 @@ class RandomizerSettings:
             include_list.append(locationType[location].value)
         for location in ui_settings.get(settingkey.MISC_LOCATIONS_WITH_REWARDS):
             include_list.append(locationType[location].value)
+        if ui_settings.get(settingkey.PUZZLE_PIECE_RANDO):
+            include_list.append(locationType.PuzzlePiece.value)
+        else:
+            # Pieces stay where they are: every piece location keeps its own piece (see List/location/puzzlepieces.py).
+            vanilla_list.append(locationType.PuzzlePiece.value)
         self.enabledLocations: list[locationType] = [
             l for l in locationType if l in include_list
         ]
@@ -310,6 +315,8 @@ class RandomizerSettings:
             SoftlockPreventionOption.REVERSE,
             SoftlockPreventionOption.BOTH,
         ]
+        if self.reverse_rando and ui_settings.get(settingkey.PUZZLE_PIECE_RANDO):
+            raise SettingsException("Puzzle piece randomization doesn't support reverse rando yet")
 
         self.level_stat_pool = SeedModifier.level_up_stat_pool_weighted(
             str_rate=ui_settings.get(settingkey.SORA_STR_RATE),
@@ -331,6 +338,7 @@ class RandomizerSettings:
             ui_settings.get(settingkey.ABILITY_POOL)
         )
         self.promiseCharm: bool = ui_settings.get(settingkey.ENABLE_PROMISE_CHARM)
+        self.puzzle_piece_rando: bool = ui_settings.get(settingkey.PUZZLE_PIECE_RANDO)
         self.auto_equip_abilities: bool = ui_settings.get(
             settingkey.AUTO_EQUIP_START_ABILITIES
         )
@@ -848,7 +856,8 @@ class RandomizerSettings:
             )
 
         if self.chainLogic:
-            if len(self.vanillaLocations) > 0:
+            # Vanilla puzzle pieces (puzzle piece randomization off) are fine with chain logic.
+            if any(location != locationType.PuzzlePiece for location in self.vanillaLocations):
                 raise SettingsException(
                     "Currently can't do chain logic and vanilla worlds. Sorry about that. "
                 )

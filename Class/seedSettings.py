@@ -2702,6 +2702,18 @@ _all_settings = [
         randomizable=True,
     ),
     Toggle(
+        name=settingkey.PUZZLE_PIECE_RANDO,
+        group=SettingGroup.ITEM_POOL,
+        ui_label="Randomize Puzzle Pieces",
+        shared=True,
+        default=False,
+        tooltip="""
+        If enabled, the 144 puzzle pieces become items in the item pool, and the puzzle piece spawns become locations.
+        A piece unlocks the next piece of its puzzle in Jiminy's Journal, and unlocks each piece progressively.
+        """,
+        randomizable=False,
+    ),
+    Toggle(
         name=settingkey.KEYBLADES_LOCK_CHESTS,
         group=SettingGroup.SEED_MODIFIERS,
         ui_label="Keyblades Unlock Chests",

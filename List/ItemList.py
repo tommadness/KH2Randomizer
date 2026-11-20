@@ -4,7 +4,7 @@ from typing import Optional, Iterable
 from Class.itemClass import KH2Item
 from List.configDict import itemRarity
 from List.inventory import ability, accessory, armor, bonus, consumable, form, growth, keyblade, magic, \
-    misc, map, proof, recipe, report, shield, staff, storyunlock, summon, synth
+    misc, map, pieces, proof, recipe, report, shield, staff, storyunlock, summon, synth
 from List.inventory.ability import DonaldAbilities, GoofyAbilities, Ability
 from List.inventory.keyblade import Keyblade
 from List.location import weaponslot
@@ -26,6 +26,7 @@ class Items:
         full_list.extend(Items.getActionAbilityList())
         full_list.extend(Items.getLevelAbilityList())
         full_list.extend(Items.getJunkList(betterJunk=False))
+        full_list.extend(KH2Item(token) for token in pieces.all_puzzle_piece_tokens())
 
         result = {}
         for item in full_list:
@@ -364,6 +365,11 @@ class Items:
             list(itertools.repeat(KH2Item(bonus.ArmorSlotUp, itemRarity.UNCOMMON), armor_slots)) + \
             list(itertools.repeat(KH2Item(bonus.AccessorySlotUp, itemRarity.UNCOMMON), acc_slots)) + \
             list(itertools.repeat(KH2Item(bonus.ItemSlotUp, itemRarity.UNCOMMON), item_slots))
+
+    @staticmethod
+    def getPuzzlePieceTokens() -> list[KH2Item]:
+        """One token per puzzle piece: 12 each for Awakening, Heart, Duality and Frontier, 48 each for Daylight and Sunset."""
+        return [KH2Item(token) for token in pieces.all_puzzle_piece_tokens() for _ in range(token.piece_count)]
 
     @staticmethod
     def getPromiseCharm() -> KH2Item:

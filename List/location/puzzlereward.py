@@ -2,6 +2,7 @@ from enum import StrEnum
 
 from Class.newLocationClass import KH2Location
 from List.configDict import locationType, locationCategory, itemType
+from List.inventory import pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, LocationGraphBuilder, START_NODE
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
@@ -28,83 +29,18 @@ class PuzzleLogicGraph(DefaultLogicGraph):
         DefaultLogicGraph.__init__(self,NodeId)
 
         if not reverse_rando:
-            def awakening_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.hb1_check(inv)
-                    and ItemPlacementHelpers.bc1_check(inv)
-                    and ItemPlacementHelpers.tt1_check(inv)
-                    and ItemPlacementHelpers.lod1_check(inv)
-                )
-
-            def heart_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.dc2_check(inv)
-                    and ItemPlacementHelpers.oc1_check(inv)
-                    and ItemPlacementHelpers.pr1_check(inv)
-                    and ItemPlacementHelpers.hb1_check(inv)
-                    and ItemPlacementHelpers.lod1_check(inv)
-                )
-
-            def duality_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.ht1_check(inv)
-                    and ItemPlacementHelpers.dc2_check(inv)
-                    and ItemPlacementHelpers.pr1_check(inv)
-                    and ItemPlacementHelpers.ag1_check(inv)
-                    and ItemPlacementHelpers.oc1_check(inv)
-                    and ItemPlacementHelpers.hb1_check(inv)
-                )
-
-            def frontier_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.tt2_check(inv)
-                    and ItemPlacementHelpers.ht1_check(inv)
-                    and ItemPlacementHelpers.hb2_check(inv)
-                    and ItemPlacementHelpers.dc2_check(inv)
-                    and ItemPlacementHelpers.ag1_check(inv)
-                    and ItemPlacementHelpers.pr1_check(inv)
-                    and ItemPlacementHelpers.lod1_check(inv)
-                )
-            def daylight_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.need_torn_pages(5)(inv)
-                    and ItemPlacementHelpers.hb2_check(inv)
-                    and ItemPlacementHelpers.lod2_check(inv)
-                    and ItemPlacementHelpers.tt3_check(inv)
-                    and ItemPlacementHelpers.pr2_check(inv)
-                    and ItemPlacementHelpers.ag2_check(inv)
-                    and ItemPlacementHelpers.pl1_check(inv)
-                    and ItemPlacementHelpers.ht1_check(inv)
-                    and ItemPlacementHelpers.oc1_check(inv)
-                    and ItemPlacementHelpers.sp1_check(inv)
-                    and ItemPlacementHelpers.bc1_check(inv)
-                    and ItemPlacementHelpers.twtnw_roxas_check(inv)
-                )
-
-            def sunset_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.hb2_check(inv)
-                    and ItemPlacementHelpers.tt3_check(inv)
-                    and ItemPlacementHelpers.sp2_check(inv)
-                    and ItemPlacementHelpers.pr2_check(inv)
-                    and ItemPlacementHelpers.ag2_check(inv)
-                    and ItemPlacementHelpers.bc2_check(inv)
-                    and ItemPlacementHelpers.pl1_check(inv)
-                    and ItemPlacementHelpers.lod1_check(inv)
-                    and ItemPlacementHelpers.twtnw_post_saix_check(inv)
-                )
-            self.logic[START_NODE][NodeId.AwakeningPuzzle] = awakening_checker
-            self.logic[START_NODE][NodeId.HeartPuzzle] = heart_checker
-            self.logic[START_NODE][NodeId.DualityPuzzle] = duality_checker
-            self.logic[START_NODE][NodeId.FrontierPuzzle] = frontier_checker
-            self.logic[START_NODE][NodeId.DaylightPuzzle] = daylight_checker
-            self.logic[START_NODE][NodeId.SunsetPuzzle] = sunset_checker
+            # A reward needs every piece (token) of its puzzle, and nothing else: each piece's own location carries
+            # the logic for reaching it. Without puzzle piece randomization the tokens sit at their vanilla crowns,
+            # so this follows the real piece locations either way (see List/location/puzzlepieces.py).
+            for node_id, token in [
+                (NodeId.AwakeningPuzzle, pieces.AwakeningPiece),
+                (NodeId.HeartPuzzle, pieces.HeartPiece),
+                (NodeId.DualityPuzzle, pieces.DualityPiece),
+                (NodeId.FrontierPuzzle, pieces.FrontierPiece),
+                (NodeId.DaylightPuzzle, pieces.DaylightPiece),
+                (NodeId.SunsetPuzzle, pieces.SunsetPiece),
+            ]:
+                self.logic[START_NODE][node_id] = ItemPlacementHelpers.need_all_puzzle_pieces(token)
         else:
             def awakening_checker(inv: list[int]) -> bool:
                 return (
@@ -159,6 +95,7 @@ class PuzzleLogicGraph(DefaultLogicGraph):
             self.logic[START_NODE][NodeId.FrontierPuzzle] = frontier_checker
             self.logic[START_NODE][NodeId.DaylightPuzzle] = daylight_checker
             self.logic[START_NODE][NodeId.SunsetPuzzle] = sunset_checker
+
 
 def puzzle_reward(
     loc_id: int, description: str, invalid_checks: list[itemType]

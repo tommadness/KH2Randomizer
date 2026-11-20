@@ -831,6 +831,53 @@ class SeedModBuilder:
         self.out_zip.write(resource_path("static/final_fights_50/eh24.script"), eh24_script)
         self.out_zip.write(resource_path("static/final_fights_50/eh25.script"), eh25_script)
 
+    def write_puzzle_piece_assets(self, jigsaw_binary: bytes, wardrobe_text: str):
+        """Adds assets and files to the mod for puzzle piece randomization (see Module/puzzlePieceMod.py)."""
+        from List.inventory.pieces import all_puzzle_piece_tokens
+        from Module import puzzlePieceMod
+
+        jigsaw_source_name = _relative_mod_file("puzzle_pieces/15jigsaw.bin")
+        lua_source_name = _relative_mod_file("puzzle_pieces/F266B00B PuzzlePieces.lua")
+        tt_source_name = _relative_mod_file("puzzle_pieces/tt.yml")
+        self.mod_yml.add_assets(
+            [
+                {"name": "15jigsaw.bin", "method": "copy", "source": [{"name": jigsaw_source_name}]},
+                {
+                    "name": "scripts/F266B00B PuzzlePieces.lua",
+                    "method": "copy",
+                    "source": [{"name": lua_source_name}],
+                },
+                {
+                    "name": "msg/us/tt.bar",
+                    "multi": [
+                        {"name": "msg/fr/tt.bar"},
+                        {"name": "msg/gr/tt.bar"},
+                        {"name": "msg/it/tt.bar"},
+                        {"name": "msg/sp/tt.bar"},
+                    ],
+                    "method": "binarc",
+                    "source": [
+                        {
+                            "name": "tt",
+                            "type": "list",
+                            "method": "kh2msg",
+                            "source": [{"name": tt_source_name, "language": "en"}],
+                        }
+                    ],
+                },
+            ]
+        )
+        self.out_zip.writestr(jigsaw_source_name, jigsaw_binary)
+        self.out_zip.write(resource_path("static/puzzle_pieces/puzzle_pieces.lua"), lua_source_name)
+        tt_messages = Messages(tt_source_name)
+        tt_messages.add_message(puzzlePieceMod.WARDROBE_TUTORIAL_MESSAGE_ID, en=wardrobe_text)
+        tt_messages.write_to_zip_file(self.out_zip)
+
+        for token in all_puzzle_piece_tokens():
+            self.items.add_item(**puzzlePieceMod.token_item_entry(token))
+            for message_id, text in puzzlePieceMod.token_messages(token):
+                self.messages.add_message(message_id, en=text)
+
     def write_keyblade_locking_lua(self,enabled_worlds_list):
         keyblade_lua_name = _relative_mod_file("keyblade_locking/F266B00B Keyblade Locking.lua")
         assets = [

@@ -3,6 +3,7 @@ from List.inventory import ability, form, growth, magic, misc, proof, storyunloc
 from List.inventory.form import DriveForm
 from List.inventory.growth import GrowthType
 from List.inventory.item import InventoryItem
+from List.inventory.pieces import PuzzlePieceToken
 from List.location.graph import RequirementFunction
 
 
@@ -146,6 +147,11 @@ class ItemPlacementHelpers:
     @staticmethod
     def need_torn_pages(count: int) -> RequirementFunction:
         return lambda inventory: ItemPlacementHelpers.count_pages(inventory) >= count
+
+    @staticmethod
+    def need_all_puzzle_pieces(token: PuzzlePieceToken) -> RequirementFunction:
+        """Every piece of one puzzle, i.e. all of its tokens (used for the puzzle's reward when pieces are randomized)."""
+        return lambda inventory: inventory.count(token.id) >= token.piece_count
 
     @staticmethod
     def need_proofs(inventory: list[int]) -> bool:

@@ -696,6 +696,7 @@ class KH2RandomizerApp(QMainWindow):
                 split_pc_emu = split_pc_emu or self.settings.get(settingkey.REMOVE_DAMAGE_CAP)
                 split_pc_emu = split_pc_emu or self.settings.get(settingkey.RETRY_DARK_THORN)
                 split_pc_emu = split_pc_emu or self.settings.get(settingkey.RETRY_DFX)
+                split_pc_emu = split_pc_emu or self.settings.get(settingkey.PUZZLE_PIECE_RANDO)
                 # split_pc_emu = split_pc_emu or self.settings.get(settingkey.REMOVE_CUTSCENES)
                 split_pc_emu = split_pc_emu or self.settings.get(settingkey.KEYBLADES_LOCK_CHESTS)
                 # split_pc_emu = split_pc_emu or self.settings.get(settingkey.BLOCK_COR_SKIP)
@@ -711,6 +712,8 @@ class KH2RandomizerApp(QMainWindow):
                 disable_emu = disable_emu or rando_settings.enemy_options["combine_enemy_sizes"]
                 disable_emu = disable_emu or rando_settings.enemy_options["combine_melee_ranged"]
                 disable_emu = disable_emu or rando_settings.enemy_options["gimmick_bosses"]
+                disable_emu = disable_emu or self.settings.get(settingkey.PUZZLE_PIECE_RANDO)
+
                 # disable_emu = disable_emu or self.settings.get(settingkey.TT1_JAILBREAK)
 
 

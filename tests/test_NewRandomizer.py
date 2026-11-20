@@ -11,7 +11,8 @@ class Tests(unittest.TestCase):
         settings = RandomizerSettings("test_name", True, "version", seed_settings, "")
         randomizer = Randomizer(settings)
 
-        self.assertEqual(702, len(randomizer.assignments))
+        # 702 + the 144 puzzle piece locations (holding their vanilla pieces unless puzzle pieces are randomized)
+        self.assertEqual(846, len(randomizer.assignments))
         self.assertEqual(31, len(randomizer.donald_assignments))
         self.assertEqual(32, len(randomizer.goofy_assignments))
         self.assertEqual(61, len(randomizer.weapon_stats))

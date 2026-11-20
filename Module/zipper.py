@@ -23,6 +23,7 @@ from List.configDict import itemType, locationCategory, locationType, BattleLeve
 from List.inventory import bonus, misc
 from List.inventory.form import ValorForm, FinalForm
 from List.location import simulatedtwilighttown as stt
+from List.location.puzzlepieces import visible_assignments
 from Module import hashimage
 from Module.RandomizerSettings import RandomizerSettings
 from Module.battleLevels import BtlvViewer
@@ -404,6 +405,7 @@ class SeedZip:
 
             self.generate_seed_hash_image(out_zip)
             self.create_puzzle_assets(mod)
+            self.create_puzzle_piece_assets(mod)
             self.create_synth_assets(mod)
             if settings.as_data_split:
                 mod.write_as_data_split_assets()
@@ -561,7 +563,7 @@ class SeedZip:
             },
         }
         sora_items_json = item_spoiler_dictionary(
-            item_assignments=randomizer.assignments,
+            item_assignments=visible_assignments(randomizer.assignments, settings.puzzle_piece_rando),
             starting_inventory_ids=randomizer.starting_item_ids,
             shop_items=randomizer.shop_items,
             weights=randomizer.location_weights,
@@ -676,6 +678,36 @@ class SeedZip:
                     modified_puzzle_binary[byte0] = item_byte_0
                     modified_puzzle_binary[byte1] = item_byte_1
                 mod.write_puzzle_assets(modified_puzzle_binary)
+
+    def create_puzzle_piece_assets(self, mod: SeedModBuilder):
+        """Puzzle piece randomization: the item for each puzzle crown (see Module/puzzlePieceMod.py)."""
+        if not self.settings.puzzle_piece_rando:
+            return
+        from List.location import puzzlepieces
+        from Module import puzzlePieceMod
+
+        assignments_by_id = {
+            assignment.location.LocationId: assignment
+            for assignment in self.randomizer.assignments
+            if assignment.location.LocationCategory == locationCategory.PUZZLEPIECE
+        }
+        entry_items: dict[int, int] = {}
+        wardrobe_item_name = None
+        for piece in puzzlepieces.PIECES:
+            assignment = assignments_by_id.get(piece.location_id)
+            if assignment is None:
+                raise GeneratorException(f"No item assigned to {piece.description()}")
+            for entry in piece.entries:
+                entry_items[entry] = assignment.item.Id
+            if (piece.puzzle, piece.number) == ("Awakening", 5):
+                wardrobe_item_name = assignment.item.Name
+
+        with open(resource_path("static/puzzle_pieces/15jigsaw.bin"), "rb") as jigsaw_file:
+            vanilla_jigsaw = jigsaw_file.read()
+        mod.write_puzzle_piece_assets(
+            puzzlePieceMod.jigsaw_with_seed_table(vanilla_jigsaw, entry_items),
+            puzzlePieceMod.wardrobe_tutorial_text(wardrobe_item_name),
+        )
 
     def create_drop_rate_assets(self, mod: SeedModBuilder):
         settings = self.settings
