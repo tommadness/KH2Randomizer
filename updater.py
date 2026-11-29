@@ -53,7 +53,7 @@ class KH2RandoUpdater(QMainWindow):
             result = update_info.download_release()
             if result:
                 if platformutils.is_windows():
-                    process = subprocess.Popen("KH2.Randomizer.exe")
+                    process = subprocess.Popen("KH2.Randomizer.exe", env=platformutils.new_instance_environment())
                 else:
                     process = subprocess.Popen([str(update_install_target())])
                 sys.exit()

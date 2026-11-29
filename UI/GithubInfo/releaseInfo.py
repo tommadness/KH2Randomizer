@@ -33,6 +33,22 @@ def update_install_target() -> Optional[Path]:
         return platformutils.appimage_path()
 
 
+def _previous_install_path(target: Path) -> Path:
+    return target.with_name(target.name + ".old")
+
+
+def cleanup_previous_install():
+    if not platformutils.is_windows():
+        return
+    target = update_install_target()
+    if target is None:
+        return
+    try:
+        _previous_install_path(target).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 class GithubReleaseInfo:
     def __init__(self, info_json):
         self.notes = info_json["body"]
@@ -96,7 +112,18 @@ class GithubReleaseInfo:
                 raise IOError("The downloaded release asset was empty.")
             if not platformutils.is_windows():
                 os.chmod(temp_target, 0o755)
-            os.replace(temp_target, target)
+            if platformutils.is_windows() and target.exists():
+                # The running executable can't be overwritten on Windows, but it can be renamed.
+                previous = _previous_install_path(target)
+                previous.unlink(missing_ok=True)
+                os.replace(target, previous)
+                try:
+                    os.replace(temp_target, target)
+                except OSError:
+                    os.replace(previous, target)  # put the old version back
+                    raise
+            else:
+                os.replace(temp_target, target)
             return True
         except (OSError, requests.RequestException, ValueError) as error:
             try:

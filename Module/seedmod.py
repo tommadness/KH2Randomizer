@@ -1,4 +1,5 @@
 import io
+import os
 import textwrap
 import zipfile
 from dataclasses import dataclass
@@ -24,6 +25,16 @@ def _relative_mod_path(name: str) -> Path:
 def _relative_mod_file(name: str) -> str:
     """Used to help organize mod-specific files inside the mod zip."""
     return f"randoseed-mod-files/{name}"
+
+
+def _better_stt_asset(name: str) -> str:
+    """
+    Path to one of the Better STT binary assets. These ship inside kh2fmbr, so can be read from there to save exe space
+    """
+    from Module import compat as _compat  # noqa: F401 - must precede kh2fmbr import
+    import kh2fmbr
+
+    return os.path.join(os.path.dirname(kh2fmbr.__file__), "KH2", "data", "bin", "better_stt", name)
 
 
 @dataclass(frozen=True)
@@ -994,25 +1005,25 @@ class SeedModBuilder:
         self.mod_yml.add_assets(assets)
 
         self.out_zip.write(
-            resource_path("static/better_stt/trinity_zz.bar"), trinity_bar_source_name
+            _better_stt_asset("trinity_zz.bar"), trinity_bar_source_name
         )
         self.out_zip.write(
-            resource_path("static/better_stt/B_EX100.mset"), b_ex100_mset_source_name
+            _better_stt_asset("B_EX100.mset"), b_ex100_mset_source_name
         )
         self.out_zip.write(
-            resource_path("static/better_stt/F_TT010.mset"), f_tt010_mset_source_name
+            _better_stt_asset("F_TT010.mset"), f_tt010_mset_source_name
         )
         self.out_zip.write(
-            resource_path("static/better_stt/P_EX110.mset"), p_ex110_mset_source_name
+            _better_stt_asset("P_EX110.mset"), p_ex110_mset_source_name
         )
         self.out_zip.write(
-            resource_path("static/better_stt/W_EX010_RX.mset"),
+            _better_stt_asset("W_EX010_RX.mset"),
             w_ex010_rx_mset_source_name,
         )
         # out_zip.write(resource_path("static/better_stt/ObjList_Better_STT.yml"), objlist_yml_source_name)
         if boss_enabled:
             self.out_zip.write(
-                resource_path("static/better_stt/B_EX100_SR.mset"),
+                _better_stt_asset("B_EX100_SR.mset"),
                 b_ex100_sr_mset_source_name,
             )
 

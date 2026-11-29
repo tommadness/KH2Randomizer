@@ -35,7 +35,7 @@ from Module.seedshare import SharedSeed, ShareStringException
 from Module.tourneySpoiler import TourneySeedSaver
 from Module.version import LOCAL_UI_VERSION, EXTRACTED_DATA_UPDATE_VERSION
 from UI import theme, presets, configui
-from UI.GithubInfo.releaseInfo import KH2RandomizerGithubReleases
+from UI.GithubInfo.releaseInfo import KH2RandomizerGithubReleases, cleanup_previous_install
 from UI.Submenus.BossEnemyMenu import BossEnemyMenu
 from UI.Submenus.CompanionMenu import CompanionMenu
 from UI.Submenus.CosmeticsMenu import CosmeticsMenu
@@ -395,8 +395,8 @@ class KH2RandomizerApp(QMainWindow):
 
     def _update_generator(self):
         #invoke the updater and exit so the main executable can be replaced
-        if platformutils.is_windows():
-            process = subprocess.Popen(resource_path("updater.exe"))
+        if platformutils.is_windows() and getattr(sys, "frozen", False):
+            process = subprocess.Popen([sys.executable, "--updater"], env=platformutils.new_instance_environment())
         elif platformutils.appimage_path() is not None:
             process = subprocess.Popen([str(platformutils.appimage_path()), "--updater"])
         else:
@@ -1030,6 +1030,7 @@ class KH2RandomizerApp(QMainWindow):
 
 
 def main():
+    cleanup_previous_install()
     platformutils.initialize_application_data_directory()
     platformutils.prepare_qt_environment()
     app = QApplication([])

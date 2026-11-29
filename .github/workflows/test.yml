@@ -26,7 +26,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0
       - name: Compile
-        run: python -m compileall -q Class List Module UI linux_main.py localUI.py updater.py
+        run: python -m compileall -q Class List Module UI main.py localUI.py updater.py
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen

@@ -2,7 +2,7 @@
 
 # Linux build: a single onedir app (see packaging/linux/build_appimage.sh, which wraps
 # the output in an AppImage). Unlike the Windows build there is no separate updater
-# executable; linux_main.py dispatches --updater to the updater UI.
+# executable; main.py dispatches --updater to the updater UI.
 
 import glob
 import os
@@ -28,7 +28,7 @@ def build_datas_recursive(paths):
 
 
 a = Analysis(
-    ['linux_main.py'],
+    ['main.py'],
     pathex=[],
     binaries=[],
     datas=build_datas_recursive([

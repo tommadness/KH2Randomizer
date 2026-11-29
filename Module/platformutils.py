@@ -24,6 +24,12 @@ def running_as_bundle() -> bool:
     return hasattr(sys, "_MEIPASS")
 
 
+def new_instance_environment() -> dict:
+    env = dict(os.environ)
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return env
+
+
 def appimage_path() -> Optional[Path]:
     """Path of the running AppImage (Linux only; set by the AppImage runtime)."""
     path = os.environ.get("APPIMAGE")
