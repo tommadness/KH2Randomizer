@@ -20,10 +20,9 @@ from List.ItemList import Items
 from List.LvupStats import DreamWeaponOffsets
 from List.ObjectiveList import KH2Objective
 from List.configDict import itemType, locationCategory, locationType, BattleLevelOption
-from List.inventory import bonus, misc
+from List.inventory import bonus, misc, pieces
 from List.inventory.form import ValorForm, FinalForm
-from List.location import simulatedtwilighttown as stt
-from List.location.puzzlepieces import visible_assignments
+from List.location import simulatedtwilighttown as stt, twilighttown
 from Module import hashimage
 from Module.RandomizerSettings import RandomizerSettings
 from Module.battleLevels import BtlvViewer
@@ -41,6 +40,7 @@ from Module.spoilerLog import (
     synth_recipe_dictionary,
     weapon_stats_dictionary,
     objectives_dictionary,
+    visible_item_assignments,
 )
 from Module.version import LOCAL_UI_VERSION
 from Module import atkpRandomizer
@@ -563,7 +563,7 @@ class SeedZip:
             },
         }
         sora_items_json = item_spoiler_dictionary(
-            item_assignments=visible_assignments(randomizer.assignments, settings.puzzle_piece_rando),
+            item_assignments=visible_item_assignments(randomizer.assignments, settings.puzzle_piece_rando),
             starting_inventory_ids=randomizer.starting_item_ids,
             shop_items=randomizer.shop_items,
             weights=randomizer.location_weights,
@@ -680,34 +680,58 @@ class SeedZip:
                 mod.write_puzzle_assets(modified_puzzle_binary)
 
     def create_puzzle_piece_assets(self, mod: SeedModBuilder):
-        """Puzzle piece randomization: the item for each puzzle crown (see Module/puzzlePieceMod.py)."""
         if not self.settings.puzzle_piece_rando:
             return
-        from List.location import puzzlepieces
-        from Module import puzzlePieceMod
+        assigned_pieces = _assignment_subset_from_type(self.randomizer.assignments, [locationType.PuzzlePiece])
+        items_by_location_id = {piece.location.LocationId: piece.item for piece in assigned_pieces}
+        tokens = pieces.all_puzzle_piece_tokens()
 
-        assignments_by_id = {
-            assignment.location.LocationId: assignment
-            for assignment in self.randomizer.assignments
-            if assignment.location.LocationCategory == locationCategory.PUZZLEPIECE
-        }
-        entry_items: dict[int, int] = {}
-        wardrobe_item_name = None
-        for piece in puzzlepieces.PIECES:
-            assignment = assignments_by_id.get(piece.location_id)
-            if assignment is None:
-                raise GeneratorException(f"No item assigned to {piece.description()}")
-            for entry in piece.entries:
-                entry_items[entry] = assignment.item.Id
-            if (piece.puzzle, piece.number) == ("Awakening", 5):
-                wardrobe_item_name = assignment.item.Name
+        # The patched game (static/puzzle_pieces/puzzle_pieces.lua) reads the seed's items from a table after the
+        # 15jigsaw.bin entries: "PZR1", the token for each puzzle at 0x644, then the item for each entry at 0x650.
+        with open(resource_path("static/puzzle_pieces/15jigsaw.bin"), "rb") as jigsaw:
+            modified_jigsaw_binary = bytearray(jigsaw.read())
+            modified_jigsaw_binary[0x640:0x644] = b"PZR1"
+            for index, token in enumerate(tokens):
+                modified_jigsaw_binary[0x644 + index * 2:0x646 + index * 2] = number_to_bytes(token.id)
+            # Alternate versions of a room have their own entry for the same piece; a piece location's id is the
+            # piece's first entry
+            first_entries: dict[bytes, int] = {}
+            entry_count = bytes_to_number(modified_jigsaw_binary[4], modified_jigsaw_binary[5])
+            for entry in range(entry_count):
+                puzzle_and_piece = bytes(modified_jigsaw_binary[8 + entry * 10:10 + entry * 10])
+                location_id = first_entries.setdefault(puzzle_and_piece, entry)
+                item = items_by_location_id[location_id].Id
+                modified_jigsaw_binary[0x650 + entry * 2:0x652 + entry * 2] = number_to_bytes(item)
 
-        with open(resource_path("static/puzzle_pieces/15jigsaw.bin"), "rb") as jigsaw_file:
-            vanilla_jigsaw = jigsaw_file.read()
-        mod.write_puzzle_piece_assets(
-            puzzlePieceMod.jigsaw_with_seed_table(vanilla_jigsaw, entry_items),
-            puzzlePieceMod.wardrobe_tutorial_text(wardrobe_item_name),
+        wardrobe_item = next(
+            piece.item for piece in assigned_pieces
+            if piece.location.Description == twilighttown.CheckLocation.TowerWardrobeAwakeningPiece5
         )
+        mod.write_puzzle_piece_assets(modified_jigsaw_binary, wardrobe_item.Name)
+
+        for token in tokens:
+            mod.items.add_item(
+                item_id=token.id,
+                item_type="Recipe",
+                flag_0=0,
+                flag_1=0,
+                rank="C",
+                stat_entry=0,
+                name=token.name_message_id + 0x8000,
+                description=token.name_message_id + 1 + 0x8000,
+                shop_buy=0,
+                shop_sell=0,
+                command=0,
+                slot=token.inventory_slot,
+                picture=230,
+                icon_1=0,
+                icon_2=2,
+            )
+            mod.messages.add_message(token.name_message_id, en=token.name)
+            mod.messages.add_message(
+                token.name_message_id + 1,
+                en=f"Unlocks the next piece of the\n{token.puzzle} puzzle in Jiminy's Journal.",
+            )
 
     def create_drop_rate_assets(self, mod: SeedModBuilder):
         settings = self.settings

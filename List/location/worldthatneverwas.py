@@ -1,9 +1,9 @@
 from enum import StrEnum
 
 from List.configDict import locationType, itemType
-from List.inventory import keyblade, ability, magic, report
+from List.inventory import keyblade, ability, magic, report, pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, chest, popup, hybrid_bonus, stat_bonus, double_bonus, \
-    LocationGraphBuilder, START_NODE
+    LocationGraphBuilder, START_NODE, puzzle_piece
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
 
@@ -31,6 +31,13 @@ class NodeId(StrEnum):
     Xemnas1 = "Xemnas 1"
     FinalXemnas = "Final Xemnas"
     DataXemnas = "Data Xemnas"
+    NaughtsSkywayDaylightPiece17 = "Naught's Skyway Puzzle Piece (Daylight #17)"
+    RuinCreationsPassageSunsetPiece11 = "Ruin and Creation's Passage Puzzle Piece (Sunset #11)"
+    RuinCreationsPassageSunsetPiece17 = "Ruin and Creation's Passage Puzzle Piece (Sunset #17)"
+    TwilightsViewSunsetPiece20 = "Twilight's View Puzzle Piece (Sunset #20)"
+    CrookedAscensionSunsetPiece26 = "Crooked Ascension Puzzle Piece (Sunset #26)"
+    ProofOfExistenceSunsetPiece34 = "Proof of Existence Puzzle Piece (Sunset #34)"
+    MemorysSkyscraperSunsetPiece35 = "Memory's Skyscraper Puzzle Piece (Sunset #35)"
 
 
 class CheckLocation(StrEnum):
@@ -69,6 +76,13 @@ class CheckLocation(StrEnum):
     Xemnas1SecretAnsemReport13 = "Xemnas 1 Secret Ansem Report 13"
     FinalXemnas = "Final Xemnas"
     DataXemnas = "Xemnas (Data) Power Boost"
+    NaughtsSkywayDaylightPiece17 = "Naught's Skyway Puzzle Piece (Daylight #17)"
+    RuinCreationsPassageSunsetPiece11 = "Ruin and Creation's Passage Puzzle Piece (Sunset #11)"
+    RuinCreationsPassageSunsetPiece17 = "Ruin and Creation's Passage Puzzle Piece (Sunset #17)"
+    TwilightsViewSunsetPiece20 = "Twilight's View Puzzle Piece (Sunset #20)"
+    CrookedAscensionSunsetPiece26 = "Crooked Ascension Puzzle Piece (Sunset #26)"
+    ProofOfExistenceSunsetPiece34 = "Proof of Existence Puzzle Piece (Sunset #34)"
+    MemorysSkyscraperSunsetPiece35 = "Memory's Skyscraper Puzzle Piece (Sunset #35)"
 
 class TWTNWLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblade_unlocks,objectives_needed):
@@ -91,6 +105,15 @@ class TWTNWLogicGraph(DefaultLogicGraph):
             self.logic[NodeId.FragmentCrossing][NodeId.Roxas] = ItemPlacementHelpers.twtnw_roxas_check
             self.logic[NodeId.Saix][NodeId.PreXemnas1Popup] = ItemPlacementHelpers.twtnw_post_saix_check
             self.logic[NodeId.Xemnas1][NodeId.FinalXemnas] = completion_lambda
+
+            self.logic[NodeId.NaughtsSkyway][NodeId.NaughtsSkywayDaylightPiece17] = \
+                ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=3)
+            self.logic[NodeId.RuinAndCreationsPassage][NodeId.RuinCreationsPassageSunsetPiece11] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=1, glide=3)
+            self.logic[NodeId.RuinAndCreationsPassage][NodeId.RuinCreationsPassageSunsetPiece17] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=1, glide=3)
+            self.logic[NodeId.TwilightsView][NodeId.TwilightsViewSunsetPiece20] = \
+                ItemPlacementHelpers.need_growth_levels(glide=3)
         else:
             self.logic[NodeId.FragmentCrossing][NodeId.Xemnas1] = ItemPlacementHelpers.twtnw_roxas_check
             self.logic[NodeId.Xigbar][NodeId.PreXemnas1Popup] = ItemPlacementHelpers.twtnw_post_saix_check
@@ -216,6 +239,36 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(xemnas_1, data_xemnas, RequirementEdge(battle=True))
         graph.register_first_boss(saix)
         graph.register_last_story_boss(xemnas_1)
+
+        # Puzzle pieces (regular graph only for now)
+        naughts_skyway_daylight_piece_17 = graph.add_location(NodeId.NaughtsSkywayDaylightPiece17, [
+            puzzle_piece(52, CheckLocation.NaughtsSkywayDaylightPiece17, twtnw, pieces.DaylightPiece),
+        ])
+        ruin_creations_passage_sunset_piece_11 = graph.add_location(NodeId.RuinCreationsPassageSunsetPiece11, [
+            puzzle_piece(54, CheckLocation.RuinCreationsPassageSunsetPiece11, twtnw, pieces.SunsetPiece),
+        ])
+        ruin_creations_passage_sunset_piece_17 = graph.add_location(NodeId.RuinCreationsPassageSunsetPiece17, [
+            puzzle_piece(55, CheckLocation.RuinCreationsPassageSunsetPiece17, twtnw, pieces.SunsetPiece),
+        ])
+        twilights_view_sunset_piece_20 = graph.add_location(NodeId.TwilightsViewSunsetPiece20, [
+            puzzle_piece(51, CheckLocation.TwilightsViewSunsetPiece20, twtnw, pieces.SunsetPiece),
+        ])
+        crooked_ascension_sunset_piece_26 = graph.add_location(NodeId.CrookedAscensionSunsetPiece26, [
+            puzzle_piece(49, CheckLocation.CrookedAscensionSunsetPiece26, twtnw, pieces.SunsetPiece),
+        ])
+        proof_of_existence_sunset_piece_34 = graph.add_location(NodeId.ProofOfExistenceSunsetPiece34, [
+            puzzle_piece(53, CheckLocation.ProofOfExistenceSunsetPiece34, twtnw, pieces.SunsetPiece),
+        ])
+        memorys_skyscraper_sunset_piece_35 = graph.add_location(NodeId.MemorysSkyscraperSunsetPiece35, [
+            puzzle_piece(48, CheckLocation.MemorysSkyscraperSunsetPiece35, twtnw, pieces.SunsetPiece),
+        ])
+        graph.add_edge(naughts_skyway, naughts_skyway_daylight_piece_17)
+        graph.add_edge(ruin_creations_passage, ruin_creations_passage_sunset_piece_11)
+        graph.add_edge(ruin_creations_passage, ruin_creations_passage_sunset_piece_17)
+        graph.add_edge(twilights_view, twilights_view_sunset_piece_20)
+        graph.add_edge(nothings_call, crooked_ascension_sunset_piece_26)
+        graph.add_edge(oblivion, proof_of_existence_sunset_piece_34)
+        graph.add_edge(memorys_skyscraper, memorys_skyscraper_sunset_piece_35)
     else:
         graph.add_edge(START_NODE, fragment_crossing)
         graph.add_edge(fragment_crossing, xemnas_1, RequirementEdge(battle=True))

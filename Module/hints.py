@@ -13,7 +13,6 @@ from List.ItemList import Items
 from List.configDict import locationType, locationCategory, HintType
 from List.inventory import ability
 from List.location import weaponslot
-from List.location.puzzlepieces import visible_assignments
 from Module import version
 from Module.Hints.HintUtils import (
     CommonTrackerInfo,
@@ -26,6 +25,7 @@ from Module.Hints.HintUtils import (
 from Module.RandomizerSettings import RandomizerSettings
 from Module.newRandomize import Randomizer
 from Module.seedmod import SeedModBuilder
+from Module.spoilerLog import visible_item_assignments
 
 HintData = dict[str, Any]
 
@@ -195,7 +195,7 @@ class Hints:
         # this list is meant to disallow worlds from being hinted, since they will never have hintable items
         exclude_list = HintUtils.update_disabled_worlds_on_tracker(settings)
         location_item_tuples = HintUtils.convert_item_assignment_to_tuple(
-            visible_assignments(randomizer.assignments, settings.puzzle_piece_rando), randomizer.shop_items
+            visible_item_assignments(randomizer.assignments, settings.puzzle_piece_rando), randomizer.shop_items
         )
 
         common_tracker_data = CommonTrackerInfo(settings.hintsType,settings)

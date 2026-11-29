@@ -7,7 +7,7 @@ from List.configDict import locationCategory
 from List.location import landofdragons, spaceparanoids, weaponslot, donaldbonus, goofybonus, starting, formlevel, \
     summonlevel, agrabah, disneycastle, hundredacrewood, olympuscoliseum, beastscastle, halloweentown, portroyal, \
     hollowbastion, pridelands, simulatedtwilighttown, twilighttown, worldthatneverwas, atlantica, synthesis, \
-    puzzlepieces, puzzlereward, soralevel
+    puzzlereward, soralevel
 from List.location.graph import LocationGraphBuilder, START_NODE, RequirementEdge, RequirementFunction
 from Module.RandomizerSettings import RandomizerSettings
 
@@ -191,7 +191,6 @@ class Locations:
         formlevel.make_graph(builder)
         summonlevel.make_graph(builder)
         synthesis.make_graph(builder)
-        puzzlepieces.make_graph(builder)
         puzzlereward.make_graph(builder)
         weaponslot.make_graph(builder)
 

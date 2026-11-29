@@ -174,6 +174,18 @@ def hybrid_bonus(
     return _make_location(loc_id, description, locationCategory.HYBRIDBONUS, loc_types, invalid_checks, vanilla)
 
 
+def puzzle_piece(
+        loc_id: int,
+        description: str,
+        loc_types: Union[locationType, list[locationType]],
+        vanilla: InventoryItem
+) -> KH2Location:
+    if isinstance(loc_types, locationType):
+        loc_types = [loc_types]
+    return _make_location(loc_id, description, locationCategory.PUZZLEPIECE, loc_types + [locationType.PuzzlePiece],
+                          vanilla=vanilla)
+
+
 def double_bonus(
         loc_id: int,
         description: str,

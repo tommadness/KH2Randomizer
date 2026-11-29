@@ -1,9 +1,9 @@
 from enum import StrEnum
 
 from List.configDict import locationType
-from List.inventory import magic, keyblade, ability, misc, summon, report
+from List.inventory import magic, keyblade, ability, misc, summon, report, pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, chest, popup, hybrid_bonus, stat_bonus, item_bonus, \
-    LocationGraphBuilder, START_NODE
+    LocationGraphBuilder, START_NODE, puzzle_piece
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
 
@@ -32,6 +32,19 @@ class NodeId(StrEnum):
     CursedMedallionPopup = "Cursed Medallion Popup"
     GrimReaper2 = "Grim Reaper 2"
     DataLuxord = "Data Luxord"
+    PowderStoreHeartPiece5 = "Isla de Muerta: Powder Store Puzzle Piece (Heart #5)"
+    RampartHeartPiece7 = "Rampart Puzzle Piece (Heart #7)"
+    PowderStoreDualityPiece4 = "Isla de Muerta: Powder Store Puzzle Piece (Duality #4)"
+    TownDualityPiece11 = "Town Puzzle Piece (Duality #11)"
+    TownFrontierPiece7 = "Town Puzzle Piece (Frontier #7)"
+    SeadriftKeepDaylightPiece33 = "Ship Graveyard: Seadrift Keep Puzzle Piece (Daylight #33)"
+    CaptainsStateroomDaylightPiece36 = "The Black Pearl: Captain's Stateroom Puzzle Piece (Daylight #36)"
+    BlackPearlDaylightPiece39 = "The Black Pearl Puzzle Piece (Daylight #39)"
+    BlackPearlDaylightPiece45 = "The Black Pearl Puzzle Piece (Daylight #45)"
+    InterceptorsHoldSunsetPiece5 = "Ship Graveyard: The Interceptor's Hold Puzzle Piece (Sunset #5)"
+    SeadriftKeepSunsetPiece33 = "Ship Graveyard: Seadrift Keep Puzzle Piece (Sunset #33)"
+    SeadriftRowSunsetPiece39 = "Ship Graveyard: Seadrift Row Puzzle Piece (Sunset #39)"
+    HarborSunsetPiece42 = "Harbor Puzzle Piece (Sunset #42)"
 
 
 class CheckLocation(StrEnum):
@@ -67,6 +80,19 @@ class CheckLocation(StrEnum):
     GrimReaper2 = "Grim Reaper 2"
     GrimReaper2SecretAnsemReport6 = "Secret Ansem Report 6"
     DataLuxordApBoost = "Luxord (Data) AP Boost"
+    PowderStoreHeartPiece5 = "Isla de Muerta: Powder Store Puzzle Piece (Heart #5)"
+    RampartHeartPiece7 = "Rampart Puzzle Piece (Heart #7)"
+    PowderStoreDualityPiece4 = "Isla de Muerta: Powder Store Puzzle Piece (Duality #4)"
+    TownDualityPiece11 = "Town Puzzle Piece (Duality #11)"
+    TownFrontierPiece7 = "Town Puzzle Piece (Frontier #7)"
+    SeadriftKeepDaylightPiece33 = "Ship Graveyard: Seadrift Keep Puzzle Piece (Daylight #33)"
+    CaptainsStateroomDaylightPiece36 = "The Black Pearl: Captain's Stateroom Puzzle Piece (Daylight #36)"
+    BlackPearlDaylightPiece39 = "The Black Pearl Puzzle Piece (Daylight #39)"
+    BlackPearlDaylightPiece45 = "The Black Pearl Puzzle Piece (Daylight #45)"
+    InterceptorsHoldSunsetPiece5 = "Ship Graveyard: The Interceptor's Hold Puzzle Piece (Sunset #5)"
+    SeadriftKeepSunsetPiece33 = "Ship Graveyard: Seadrift Keep Puzzle Piece (Sunset #33)"
+    SeadriftRowSunsetPiece39 = "Ship Graveyard: Seadrift Row Puzzle Piece (Sunset #39)"
+    HarborSunsetPiece42 = "Harbor Puzzle Piece (Sunset #42)"
 
 class PRLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblade_unlocks):
@@ -83,6 +109,15 @@ class PRLogicGraph(DefaultLogicGraph):
         if not reverse_rando:
             self.logic[START_NODE][NodeId.Rampart] = ItemPlacementHelpers.pr1_check
             self.logic[NodeId.Barbossa][NodeId.GrimReaper1] = ItemPlacementHelpers.pr2_check
+
+            self.logic[NodeId.PortRoyalTown][NodeId.TownFrontierPiece7] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2)
+            self.logic[NodeId.Barbossa][NodeId.BlackPearlDaylightPiece39] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=2, glide=3)
+            self.logic[NodeId.SeadriftKeep][NodeId.SeadriftKeepSunsetPiece33] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2)
+            self.logic[NodeId.PortRoyalTown][NodeId.HarborSunsetPiece42] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=3, glide=3)
         else:
             self.logic[START_NODE][NodeId.Rampart] = ItemPlacementHelpers.pr1_check
             self.logic[NodeId.GrimReaper2][NodeId.PortRoyalTown] = ItemPlacementHelpers.pr2_check
@@ -197,6 +232,60 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(grim_reaper_2, data_luxord, RequirementEdge(battle=True))
         graph.register_first_boss(barbossa)
         graph.register_last_story_boss(grim_reaper_2)
+
+        # Puzzle pieces (regular graph only for now)
+        powder_store_heart_piece_5 = graph.add_location(NodeId.PowderStoreHeartPiece5, [
+            puzzle_piece(32, CheckLocation.PowderStoreHeartPiece5, pr, pieces.HeartPiece),
+        ])
+        rampart_heart_piece_7 = graph.add_location(NodeId.RampartHeartPiece7, [
+            puzzle_piece(24, CheckLocation.RampartHeartPiece7, pr, pieces.HeartPiece),
+        ])
+        powder_store_duality_piece_4 = graph.add_location(NodeId.PowderStoreDualityPiece4, [
+            puzzle_piece(33, CheckLocation.PowderStoreDualityPiece4, pr, pieces.DualityPiece),
+        ])
+        town_duality_piece_11 = graph.add_location(NodeId.TownDualityPiece11, [
+            puzzle_piece(26, CheckLocation.TownDualityPiece11, pr, pieces.DualityPiece),
+        ])
+        town_frontier_piece_7 = graph.add_location(NodeId.TownFrontierPiece7, [
+            puzzle_piece(27, CheckLocation.TownFrontierPiece7, pr, pieces.FrontierPiece),
+        ])
+        seadrift_keep_daylight_piece_33 = graph.add_location(NodeId.SeadriftKeepDaylightPiece33, [
+            puzzle_piece(35, CheckLocation.SeadriftKeepDaylightPiece33, pr, pieces.DaylightPiece),
+        ])
+        captains_stateroom_daylight_piece_36 = graph.add_location(NodeId.CaptainsStateroomDaylightPiece36, [
+            puzzle_piece(30, CheckLocation.CaptainsStateroomDaylightPiece36, pr, pieces.DaylightPiece),
+        ])
+        black_pearl_daylight_piece_39 = graph.add_location(NodeId.BlackPearlDaylightPiece39, [
+            puzzle_piece(29, CheckLocation.BlackPearlDaylightPiece39, pr, pieces.DaylightPiece),
+        ])
+        black_pearl_daylight_piece_45 = graph.add_location(NodeId.BlackPearlDaylightPiece45, [
+            puzzle_piece(28, CheckLocation.BlackPearlDaylightPiece45, pr, pieces.DaylightPiece),
+        ])
+        interceptors_hold_sunset_piece_5 = graph.add_location(NodeId.InterceptorsHoldSunsetPiece5, [
+            puzzle_piece(31, CheckLocation.InterceptorsHoldSunsetPiece5, pr, pieces.SunsetPiece),
+        ])
+        seadrift_keep_sunset_piece_33 = graph.add_location(NodeId.SeadriftKeepSunsetPiece33, [
+            puzzle_piece(34, CheckLocation.SeadriftKeepSunsetPiece33, pr, pieces.SunsetPiece),
+        ])
+        seadrift_row_sunset_piece_39 = graph.add_location(NodeId.SeadriftRowSunsetPiece39, [
+            puzzle_piece(36, CheckLocation.SeadriftRowSunsetPiece39, pr, pieces.SunsetPiece),
+        ])
+        harbor_sunset_piece_42 = graph.add_location(NodeId.HarborSunsetPiece42, [
+            puzzle_piece(25, CheckLocation.HarborSunsetPiece42, pr, pieces.SunsetPiece),
+        ])
+        graph.add_edge(powder_store, powder_store_heart_piece_5)
+        graph.add_edge(rampart, rampart_heart_piece_7)
+        graph.add_edge(powder_store, powder_store_duality_piece_4)
+        graph.add_edge(town, town_duality_piece_11)
+        graph.add_edge(town, town_frontier_piece_7)
+        graph.add_edge(seadrift_keep, seadrift_keep_daylight_piece_33)
+        graph.add_edge(barbossa, captains_stateroom_daylight_piece_36)
+        graph.add_edge(barbossa, black_pearl_daylight_piece_39)
+        graph.add_edge(barbossa, black_pearl_daylight_piece_45)
+        graph.add_edge(interceptors_hold, interceptors_hold_sunset_piece_5)
+        graph.add_edge(seadrift_keep, seadrift_keep_sunset_piece_33)
+        graph.add_edge(seadrift_row, seadrift_row_sunset_piece_39)
+        graph.add_edge(town, harbor_sunset_piece_42)
     else:
         graph.add_edge(START_NODE, rampart)
         graph.add_edge(rampart, grim_reaper_1, RequirementEdge(battle=True))

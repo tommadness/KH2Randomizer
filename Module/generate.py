@@ -1,6 +1,6 @@
 from typing import List
 
-from Class.exceptions import RandomizerExceptions, SettingsException
+from Class.exceptions import RandomizerExceptions
 from Class.randomUtils import random_seed_name
 from Class.seedSettings import ExtraConfigurationData
 from Module.RandomizerSettings import RandomizerSettings
@@ -11,16 +11,9 @@ from Module.seedEvaluation import LocationInformedSeedValidator
 from Module.zipper import SeedZip, SeedZipResult
 
 
-def check_platform_support(settings: RandomizerSettings, extra_data: ExtraConfigurationData):
-    """Settings that only work on some platforms. Checked once, before any generation attempt."""
-    if settings.puzzle_piece_rando and extra_data.platform != "PC":
-        raise SettingsException("Puzzle piece randomization requires the PC version of the game")
-
-
 def generateSeed(
     settings: RandomizerSettings, extra_data: ExtraConfigurationData
 ) -> SeedZipResult:
-    check_platform_support(settings, extra_data)
     last_errors = []
     for attempt in range(50):
         newSeedValidation = LocationInformedSeedValidator()
@@ -45,7 +38,6 @@ def generateSeed(
 def generateSeedCLI(
     settings: RandomizerSettings, extra_data: ExtraConfigurationData
 ) -> str:
-    check_platform_support(settings, extra_data)
     last_error = None
     for attempt in range(50):
         newSeedValidation = LocationInformedSeedValidator()
@@ -71,8 +63,6 @@ def generateSeedCLI(
 def generateMultiWorldSeed(
     settingsSet: List[RandomizerSettings], extra_data: ExtraConfigurationData
 ) -> list[SeedZipResult]:
-    for player_settings in settingsSet:
-        check_platform_support(player_settings, extra_data)
     newSeedValidation = LocationInformedSeedValidator()
     randomizers = []
     unreachables = []

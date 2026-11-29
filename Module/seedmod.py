@@ -831,11 +831,8 @@ class SeedModBuilder:
         self.out_zip.write(resource_path("static/final_fights_50/eh24.script"), eh24_script)
         self.out_zip.write(resource_path("static/final_fights_50/eh25.script"), eh25_script)
 
-    def write_puzzle_piece_assets(self, jigsaw_binary: bytes, wardrobe_text: str):
-        """Adds assets and files to the mod for puzzle piece randomization (see Module/puzzlePieceMod.py)."""
-        from List.inventory.pieces import all_puzzle_piece_tokens
-        from Module import puzzlePieceMod
-
+    def write_puzzle_piece_assets(self, modified_jigsaw_binary: bytearray, wardrobe_item_name: str):
+        """Adds assets and files to the mod for puzzle piece randomization."""
         jigsaw_source_name = _relative_mod_file("puzzle_pieces/15jigsaw.bin")
         lua_source_name = _relative_mod_file("puzzle_pieces/F266B00B PuzzlePieces.lua")
         tt_source_name = _relative_mod_file("puzzle_pieces/tt.yml")
@@ -867,16 +864,20 @@ class SeedModBuilder:
                 },
             ]
         )
-        self.out_zip.writestr(jigsaw_source_name, jigsaw_binary)
+        self.out_zip.writestr(jigsaw_source_name, modified_jigsaw_binary)
         self.out_zip.write(resource_path("static/puzzle_pieces/puzzle_pieces.lua"), lua_source_name)
+        # The Wardrobe gives its piece in a cutscene, where an item popup would crash the game, so the puzzle tutorial
+        # it opens names the item instead
         tt_messages = Messages(tt_source_name)
-        tt_messages.add_message(puzzlePieceMod.WARDROBE_TUTORIAL_MESSAGE_ID, en=wardrobe_text)
+        tt_messages.add_message(
+            0x503C,
+            en=f"You have obtained {wardrobe_item_name}!\n"
+               "Puzzle pieces are scattered all over the world."
+               "{:clear}Some can only be accessed after learning\n"
+               "a certain ability. You can view collected\n"
+               "pieces in Jiminy's Journal.",
+        )
         tt_messages.write_to_zip_file(self.out_zip)
-
-        for token in all_puzzle_piece_tokens():
-            self.items.add_item(**puzzlePieceMod.token_item_entry(token))
-            for message_id, text in puzzlePieceMod.token_messages(token):
-                self.messages.add_message(message_id, en=text)
 
     def write_keyblade_locking_lua(self,enabled_worlds_list):
         keyblade_lua_name = _relative_mod_file("keyblade_locking/F266B00B Keyblade Locking.lua")

@@ -35,6 +35,20 @@ class ItemPlacementHelpers:
         return count
 
     @staticmethod
+    def need_growth_levels(high_jump: int = 0, quick_run: int = 0, aerial_dodge: int = 0, glide: int = 0) \
+            -> RequirementFunction:
+        levels = {
+            GrowthType.HIGH_JUMP: high_jump,
+            GrowthType.QUICK_RUN: quick_run,
+            GrowthType.AERIAL_DODGE: aerial_dodge,
+            GrowthType.GLIDE: glide,
+        }
+        return lambda inventory: all(
+            ItemPlacementHelpers.count_growth(inventory, growth_type) >= level
+            for growth_type, level in levels.items() if level > 0
+        )
+
+    @staticmethod
     def need_growths(inventory: list[int]) -> bool:
         return ItemPlacementHelpers.count_growth(inventory, GrowthType.HIGH_JUMP) >= 3 \
             and ItemPlacementHelpers.count_growth(inventory, GrowthType.QUICK_RUN) >= 3 \
@@ -150,7 +164,6 @@ class ItemPlacementHelpers:
 
     @staticmethod
     def need_all_puzzle_pieces(token: PuzzlePieceToken) -> RequirementFunction:
-        """Every piece of one puzzle, i.e. all of its tokens (used for the puzzle's reward when pieces are randomized)."""
         return lambda inventory: inventory.count(token.id) >= token.piece_count
 
     @staticmethod

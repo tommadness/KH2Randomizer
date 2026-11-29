@@ -29,9 +29,7 @@ class PuzzleLogicGraph(DefaultLogicGraph):
         DefaultLogicGraph.__init__(self,NodeId)
 
         if not reverse_rando:
-            # A reward needs every piece (token) of its puzzle, and nothing else: each piece's own location carries
-            # the logic for reaching it. Without puzzle piece randomization the tokens sit at their vanilla crowns,
-            # so this follows the real piece locations either way (see List/location/puzzlepieces.py).
+            # Each piece location has the logic for reaching it, so a reward only needs all of its puzzle's pieces
             for node_id, token in [
                 (NodeId.AwakeningPuzzle, pieces.AwakeningPiece),
                 (NodeId.HeartPuzzle, pieces.HeartPiece),

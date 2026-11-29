@@ -1,9 +1,9 @@
 from enum import StrEnum
 
 from List.configDict import locationType, itemType
-from List.inventory import misc, magic, keyblade, ability, form
+from List.inventory import misc, magic, keyblade, ability, form, pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, chest, popup, item_bonus, stat_bonus, hybrid_bonus, \
-    LocationGraphBuilder, START_NODE
+    LocationGraphBuilder, START_NODE, puzzle_piece
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
 
@@ -27,6 +27,14 @@ class NodeId(StrEnum):
     Marluxia = "AS Marluxia"
     DataMarluxia = "Data Marluxia"
     LingeringWill = "Lingering Will"
+    CourtyardHeartPiece1 = "Courtyard Puzzle Piece (Heart #1)"
+    CourtyardHeartPiece2 = "Courtyard Puzzle Piece (Heart #2)"
+    WaterwayHeartPiece8 = "Waterway Puzzle Piece (Heart #8)"
+    GummiHangarDualityPiece3 = "Gummi Hangar Puzzle Piece (Duality #3)"
+    PierDualityPiece9 = "Pier Puzzle Piece (Duality #9)"
+    CourtyardDualityPiece12 = "Courtyard Puzzle Piece (Duality #12)"
+    PierFrontierPiece6 = "Pier Puzzle Piece (Frontier #6)"
+    ColonnadeDaylightPiece16 = "Colonnade Puzzle Piece (Daylight #16)"
 
 
 class CheckLocation(StrEnum):
@@ -58,6 +66,14 @@ class CheckLocation(StrEnum):
     LingeringWillBonus = "Lingering Will Bonus"
     LingeringWillProofOfConnection = "Lingering Will Proof of Connection"
     LingeringWillManifestIllusion = "Lingering Will Manifest Illusion"
+    CourtyardHeartPiece1 = "Courtyard Puzzle Piece (Heart #1)"
+    CourtyardHeartPiece2 = "Courtyard Puzzle Piece (Heart #2)"
+    WaterwayHeartPiece8 = "Waterway Puzzle Piece (Heart #8)"
+    GummiHangarDualityPiece3 = "Gummi Hangar Puzzle Piece (Duality #3)"
+    PierDualityPiece9 = "Pier Puzzle Piece (Duality #9)"
+    CourtyardDualityPiece12 = "Courtyard Puzzle Piece (Duality #12)"
+    PierFrontierPiece6 = "Pier Puzzle Piece (Frontier #6)"
+    ColonnadeDaylightPiece16 = "Colonnade Puzzle Piece (Daylight #16)"
 
 class DCLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblade_unlocks):
@@ -71,6 +87,12 @@ class DCLogicGraph(DefaultLogicGraph):
         if not reverse_rando:
             self.logic[START_NODE][NodeId.DisneyCastleCourtyard] = ItemPlacementHelpers.dc1_check
             self.logic[NodeId.MinnieEscort][NodeId.CornerstoneHill] = ItemPlacementHelpers.dc2_check
+
+            self.logic[NodeId.DisneyCastleCourtyard][NodeId.GummiHangarDualityPiece3] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2)
+            self.logic[NodeId.Pier][NodeId.PierDualityPiece9] = ItemPlacementHelpers.need_growth_levels(high_jump=2)
+            self.logic[NodeId.Library][NodeId.ColonnadeDaylightPiece16] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
         else:
             self.logic[START_NODE][NodeId.CornerstoneHill] = ItemPlacementHelpers.dc1_check
             self.logic[NodeId.Marluxia][NodeId.DisneyCastleCourtyard] = ItemPlacementHelpers.dc2_check
@@ -177,6 +199,40 @@ def make_graph(graph: LocationGraphBuilder):
 
         graph.register_first_boss(minnie_escort)
         graph.register_superboss(marluxia)
+
+        # Puzzle pieces (regular graph only for now)
+        courtyard_heart_piece_1 = graph.add_location(NodeId.CourtyardHeartPiece1, [
+            puzzle_piece(45, CheckLocation.CourtyardHeartPiece1, dc, pieces.HeartPiece),
+        ])
+        courtyard_heart_piece_2 = graph.add_location(NodeId.CourtyardHeartPiece2, [
+            puzzle_piece(44, CheckLocation.CourtyardHeartPiece2, dc, pieces.HeartPiece),
+        ])
+        waterway_heart_piece_8 = graph.add_location(NodeId.WaterwayHeartPiece8, [
+            puzzle_piece(157, CheckLocation.WaterwayHeartPiece8, dc, pieces.HeartPiece),
+        ])
+        gummi_hangar_duality_piece_3 = graph.add_location(NodeId.GummiHangarDualityPiece3, [
+            puzzle_piece(47, CheckLocation.GummiHangarDualityPiece3, dc, pieces.DualityPiece),
+        ])
+        pier_duality_piece_9 = graph.add_location(NodeId.PierDualityPiece9, [
+            puzzle_piece(155, CheckLocation.PierDualityPiece9, dc, pieces.DualityPiece),
+        ])
+        courtyard_duality_piece_12 = graph.add_location(NodeId.CourtyardDualityPiece12, [
+            puzzle_piece(46, CheckLocation.CourtyardDualityPiece12, dc, pieces.DualityPiece),
+        ])
+        pier_frontier_piece_6 = graph.add_location(NodeId.PierFrontierPiece6, [
+            puzzle_piece(156, CheckLocation.PierFrontierPiece6, dc, pieces.FrontierPiece),
+        ])
+        colonnade_daylight_piece_16 = graph.add_location(NodeId.ColonnadeDaylightPiece16, [
+            puzzle_piece(43, CheckLocation.ColonnadeDaylightPiece16, dc, pieces.DaylightPiece),
+        ])
+        graph.add_edge(courtyard, courtyard_heart_piece_1)
+        graph.add_edge(courtyard, courtyard_heart_piece_2)
+        graph.add_edge(waterway, waterway_heart_piece_8)
+        graph.add_edge(courtyard, gummi_hangar_duality_piece_3)
+        graph.add_edge(pier, pier_duality_piece_9)
+        graph.add_edge(courtyard, courtyard_duality_piece_12)
+        graph.add_edge(pier, pier_frontier_piece_6)
+        graph.add_edge(library, colonnade_daylight_piece_16)
     else:
         graph.add_edge(START_NODE, cornerstone_hill)
         graph.add_edge(cornerstone_hill, pier)

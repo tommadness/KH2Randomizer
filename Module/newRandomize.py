@@ -400,8 +400,7 @@ class Randomizer:
         if settings.promiseCharm:
             item_pool.append(Items.getPromiseCharm())
         if settings.regular_rando:
-            # Always: the puzzle rewards' logic counts piece tokens. Without puzzle piece randomization they go back
-            # to their vanilla piece locations (List/location/puzzlepieces.py), which only exist in the regular graph.
+            # The puzzle rewards need the pieces even when they aren't randomized (they stay at their vanilla locations)
             item_pool.extend(Items.getPuzzlePieceTokens())
 
         # Remove various items from the pool based on settings
@@ -520,7 +519,7 @@ class Randomizer:
                     for loc_type in types
                 )
             if locationType.PuzzlePiece in types and locationType.PuzzlePiece in settings.disabledLocations:
-                # Without puzzle piece randomization every piece location keeps its vanilla piece, even in the CoR.
+                # Even in the CoR, piece locations keep their vanilla pieces when puzzle pieces aren't randomized
                 invalid = True
             return invalid
 
@@ -625,7 +624,7 @@ class Randomizer:
         for loc_with_vanilla in locations_with_vanilla_items:
             vanilla_item_ids.extend(loc_with_vanilla.VanillaItems)
 
-        # Vanilla piece tokens (puzzle piece randomization off) don't affect chain logic's unlock chain.
+        # Vanilla puzzle pieces don't affect the chain
         token_ids = {token.id for token in pieces.all_puzzle_piece_tokens()}
         if any(item_id not in token_ids for item_id in vanilla_item_ids) and settings.chainLogic:
             raise GeneratorException(

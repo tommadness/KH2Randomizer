@@ -1,9 +1,9 @@
 from enum import StrEnum
 
 from List.configDict import locationType
-from List.inventory import ability, keyblade, magic
+from List.inventory import ability, keyblade, magic, pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, chest, popup, hybrid_bonus, item_bonus, stat_bonus, \
-    LocationGraphBuilder, START_NODE
+    LocationGraphBuilder, START_NODE, puzzle_piece
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
 
@@ -25,6 +25,10 @@ class NodeId(StrEnum):
     MasterControlProgramBonus = "MCP Bonus"
     Larxene = "AS Larxene"
     DataLarxene = "Data Larxene"
+    CanyonDaylightPiece38 = "Canyon Puzzle Piece (Daylight #38)"
+    SolarSailerSimulationSunsetPiece3 = "Solar Sailer Simulation Puzzle Piece (Sunset #3)"
+    CanyonSunsetPiece44 = "Canyon Puzzle Piece (Sunset #44)"
+    CentralComputerCoreSunsetPiece46 = "Central Computer Core Puzzle Piece (Sunset #46)"
 
 
 class CheckLocation(StrEnum):
@@ -50,6 +54,10 @@ class CheckLocation(StrEnum):
     LarxeneBonus = "Larxene Bonus"
     LarxeneCloakedThunder = "Larxene (AS) Cloaked Thunder"
     DataLarxeneLostIllusion = "Larxene (Data) Lost Illusion"
+    CanyonDaylightPiece38 = "Canyon Puzzle Piece (Daylight #38)"
+    SolarSailerSimulationSunsetPiece3 = "Solar Sailer Simulation Puzzle Piece (Sunset #3)"
+    CanyonSunsetPiece44 = "Canyon Puzzle Piece (Sunset #44)"
+    CentralComputerCoreSunsetPiece46 = "Central Computer Core Puzzle Piece (Sunset #46)"
     
 class SPLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblade_unlocks):
@@ -63,6 +71,8 @@ class SPLogicGraph(DefaultLogicGraph):
         if not reverse_rando:
             self.logic[START_NODE][NodeId.PitCell] = ItemPlacementHelpers.sp1_check
             self.logic[NodeId.PhotonDebugger][NodeId.SolarSailerBonus] = ItemPlacementHelpers.sp2_check
+
+            self.logic[NodeId.Canyon][NodeId.CanyonSunsetPiece44] = ItemPlacementHelpers.need_growth_levels(glide=3)
         else:
             self.logic[START_NODE][NodeId.PitCell] = ItemPlacementHelpers.sp1_check
             self.logic[NodeId.Larxene][NodeId.ScreensBonus] = ItemPlacementHelpers.sp2_check
@@ -149,6 +159,24 @@ def make_graph(graph: LocationGraphBuilder):
         graph.register_first_boss(photon_debugger)
         graph.register_last_story_boss(mcp_bonus)
         graph.register_superboss(larxene)
+
+        # Puzzle pieces (regular graph only for now)
+        canyon_daylight_piece_38 = graph.add_location(NodeId.CanyonDaylightPiece38, [
+            puzzle_piece(130, CheckLocation.CanyonDaylightPiece38, sp, pieces.DaylightPiece),
+        ])
+        solar_sailer_simulation_sunset_piece_3 = graph.add_location(NodeId.SolarSailerSimulationSunsetPiece3, [
+            puzzle_piece(131, CheckLocation.SolarSailerSimulationSunsetPiece3, sp, pieces.SunsetPiece),
+        ])
+        canyon_sunset_piece_44 = graph.add_location(NodeId.CanyonSunsetPiece44, [
+            puzzle_piece(129, CheckLocation.CanyonSunsetPiece44, sp, pieces.SunsetPiece),
+        ])
+        central_computer_core_sunset_piece_46 = graph.add_location(NodeId.CentralComputerCoreSunsetPiece46, [
+            puzzle_piece(132, CheckLocation.CentralComputerCoreSunsetPiece46, sp, pieces.SunsetPiece),
+        ])
+        graph.add_edge(canyon, canyon_daylight_piece_38)
+        graph.add_edge(solar_sailer_bonus, solar_sailer_simulation_sunset_piece_3)
+        graph.add_edge(canyon, canyon_sunset_piece_44)
+        graph.add_edge(central_computer_core, central_computer_core_sunset_piece_46)
     else:
         graph.add_edge(START_NODE, pit_cell)
         graph.add_edge(pit_cell, canyon)

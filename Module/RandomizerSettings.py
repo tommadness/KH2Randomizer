@@ -185,7 +185,6 @@ class RandomizerSettings:
         if ui_settings.get(settingkey.PUZZLE_PIECE_RANDO):
             include_list.append(locationType.PuzzlePiece.value)
         else:
-            # Pieces stay where they are: every piece location keeps its own piece (see List/location/puzzlepieces.py).
             vanilla_list.append(locationType.PuzzlePiece.value)
         self.enabledLocations: list[locationType] = [
             l for l in locationType if l in include_list
@@ -856,7 +855,6 @@ class RandomizerSettings:
             )
 
         if self.chainLogic:
-            # Vanilla puzzle pieces (puzzle piece randomization off) are fine with chain logic.
             if any(location != locationType.PuzzlePiece for location in self.vanillaLocations):
                 raise SettingsException(
                     "Currently can't do chain logic and vanilla worlds. Sorry about that. "

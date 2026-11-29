@@ -368,7 +368,6 @@ class Items:
 
     @staticmethod
     def getPuzzlePieceTokens() -> list[KH2Item]:
-        """One token per puzzle piece: 12 each for Awakening, Heart, Duality and Frontier, 48 each for Daylight and Sunset."""
         return [KH2Item(token) for token in pieces.all_puzzle_piece_tokens() for _ in range(token.piece_count)]
 
     @staticmethod

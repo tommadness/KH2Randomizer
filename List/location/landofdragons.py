@@ -1,9 +1,9 @@
 from enum import StrEnum
 
 from List.configDict import locationType
-from List.inventory import misc, magic, keyblade, ability
+from List.inventory import misc, magic, keyblade, ability, pieces
 from List.location.graph import DefaultLogicGraph, RequirementEdge, chest, popup, item_bonus, hybrid_bonus, \
-    LocationGraphBuilder, START_NODE
+    LocationGraphBuilder, START_NODE, puzzle_piece
 from Module.itemPlacementRestriction import ItemPlacementHelpers
 
 
@@ -27,6 +27,16 @@ class NodeId(StrEnum):
     ThroneRoomChests = "Throne Room Chests"
     StormRider = "Storm Rider"
     DataXigbar = "Data Xigbar"
+    RidgeAwakeningPiece8 = "Ridge Puzzle Piece (Awakening #8)"
+    RidgeAwakeningPiece11 = "Ridge Puzzle Piece (Awakening #11)"
+    VillageAwakeningPiece12 = "Village Puzzle Piece (Awakening #12)"
+    EncampmentHeartPiece10 = "Encampment Puzzle Piece (Heart #10)"
+    VillageHeartPiece11 = "Village Puzzle Piece (Heart #11)"
+    MountainTrailFrontierPiece8 = "Mountain Trail Puzzle Piece (Frontier #8)"
+    VillageDaylightPiece8 = "Village Puzzle Piece (Daylight #8)"
+    ThroneRoomDaylightPiece9 = "Throne Room Puzzle Piece (Daylight #9)"
+    ThroneRoomDaylightPiece15 = "Throne Room Puzzle Piece (Daylight #15)"
+    EncampmentSunsetPiece43 = "Encampment Puzzle Piece (Sunset #43)"
 
 
 class CheckLocation(StrEnum):
@@ -59,6 +69,16 @@ class CheckLocation(StrEnum):
     ThroneRoomOrichalcum = "Throne Room Orichalcum"
     StormRiderBonus = "Storm Rider"
     DataXigbarDefenseBoost = "Xigbar (Data) Defense Boost"
+    RidgeAwakeningPiece8 = "Ridge Puzzle Piece (Awakening #8)"
+    RidgeAwakeningPiece11 = "Ridge Puzzle Piece (Awakening #11)"
+    VillageAwakeningPiece12 = "Village Puzzle Piece (Awakening #12)"
+    EncampmentHeartPiece10 = "Encampment Puzzle Piece (Heart #10)"
+    VillageHeartPiece11 = "Village Puzzle Piece (Heart #11)"
+    MountainTrailFrontierPiece8 = "Mountain Trail Puzzle Piece (Frontier #8)"
+    VillageDaylightPiece8 = "Village Puzzle Piece (Daylight #8)"
+    ThroneRoomDaylightPiece9 = "Throne Room Puzzle Piece (Daylight #9)"
+    ThroneRoomDaylightPiece15 = "Throne Room Puzzle Piece (Daylight #15)"
+    EncampmentSunsetPiece43 = "Encampment Puzzle Piece (Sunset #43)"
 
 class LoDLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblade_unlocks):
@@ -73,6 +93,21 @@ class LoDLogicGraph(DefaultLogicGraph):
         if not reverse_rando:
             self.logic[START_NODE][NodeId.BambooGrove] = ItemPlacementHelpers.lod1_check
             self.logic[NodeId.ShanYu][NodeId.ThroneRoom] = ItemPlacementHelpers.lod2_check
+
+            self.logic[NodeId.EncampmentAreaMap][NodeId.EncampmentHeartPiece10] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=1)
+            self.logic[NodeId.VillageCaveMapPopup][NodeId.VillageHeartPiece11] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=1)
+            self.logic[NodeId.MountainTrail][NodeId.MountainTrailFrontierPiece8] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+            self.logic[NodeId.VillageCaveMapPopup][NodeId.VillageDaylightPiece8] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2)
+            self.logic[NodeId.ThroneRoom][NodeId.ThroneRoomDaylightPiece9] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+            self.logic[NodeId.ThroneRoom][NodeId.ThroneRoomDaylightPiece15] = \
+                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=1, glide=3)
+            self.logic[NodeId.EncampmentAreaMap][NodeId.EncampmentSunsetPiece43] = \
+                ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=2)
         else:
             self.logic[START_NODE][NodeId.MountainTrail] = ItemPlacementHelpers.lod1_check
             self.logic[NodeId.StormRider][NodeId.BambooGrove] = ItemPlacementHelpers.lod2_check
@@ -170,6 +205,48 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(storm_rider, data_xigbar, RequirementEdge(battle=True))
         graph.register_first_boss(shan_yu)
         graph.register_last_story_boss(storm_rider)
+
+        # Puzzle pieces (regular graph only for now)
+        ridge_awakening_piece_8 = graph.add_location(NodeId.RidgeAwakeningPiece8, [
+            puzzle_piece(108, CheckLocation.RidgeAwakeningPiece8, lod, pieces.AwakeningPiece),
+        ])
+        ridge_awakening_piece_11 = graph.add_location(NodeId.RidgeAwakeningPiece11, [
+            puzzle_piece(109, CheckLocation.RidgeAwakeningPiece11, lod, pieces.AwakeningPiece),
+        ])
+        village_awakening_piece_12 = graph.add_location(NodeId.VillageAwakeningPiece12, [
+            puzzle_piece(106, CheckLocation.VillageAwakeningPiece12, lod, pieces.AwakeningPiece),
+        ])
+        encampment_heart_piece_10 = graph.add_location(NodeId.EncampmentHeartPiece10, [
+            puzzle_piece(102, CheckLocation.EncampmentHeartPiece10, lod, pieces.HeartPiece),
+        ])
+        village_heart_piece_11 = graph.add_location(NodeId.VillageHeartPiece11, [
+            puzzle_piece(105, CheckLocation.VillageHeartPiece11, lod, pieces.HeartPiece),
+        ])
+        mountain_trail_frontier_piece_8 = graph.add_location(NodeId.MountainTrailFrontierPiece8, [
+            puzzle_piece(104, CheckLocation.MountainTrailFrontierPiece8, lod, pieces.FrontierPiece),
+        ])
+        village_daylight_piece_8 = graph.add_location(NodeId.VillageDaylightPiece8, [
+            puzzle_piece(107, CheckLocation.VillageDaylightPiece8, lod, pieces.DaylightPiece),
+        ])
+        throne_room_daylight_piece_9 = graph.add_location(NodeId.ThroneRoomDaylightPiece9, [
+            puzzle_piece(110, CheckLocation.ThroneRoomDaylightPiece9, lod, pieces.DaylightPiece),
+        ])
+        throne_room_daylight_piece_15 = graph.add_location(NodeId.ThroneRoomDaylightPiece15, [
+            puzzle_piece(111, CheckLocation.ThroneRoomDaylightPiece15, lod, pieces.DaylightPiece),
+        ])
+        encampment_sunset_piece_43 = graph.add_location(NodeId.EncampmentSunsetPiece43, [
+            puzzle_piece(103, CheckLocation.EncampmentSunsetPiece43, lod, pieces.SunsetPiece),
+        ])
+        graph.add_edge(ridge, ridge_awakening_piece_8)
+        graph.add_edge(ridge, ridge_awakening_piece_11)
+        graph.add_edge(village_cave_map_popup, village_awakening_piece_12)
+        graph.add_edge(encampment_area_map, encampment_heart_piece_10)
+        graph.add_edge(village_cave_map_popup, village_heart_piece_11)
+        graph.add_edge(mountain_trail, mountain_trail_frontier_piece_8)
+        graph.add_edge(village_cave_map_popup, village_daylight_piece_8)
+        graph.add_edge(throne_room, throne_room_daylight_piece_9)
+        graph.add_edge(throne_room, throne_room_daylight_piece_15)
+        graph.add_edge(encampment_area_map, encampment_sunset_piece_43)
     else:
         graph.add_edge(START_NODE, mountain_trail)
         graph.add_edge(mountain_trail, checkpoint)

@@ -3,10 +3,17 @@ from typing import Optional
 from Class.itemClass import KH2Item
 from List.ItemList import Items
 from List.ObjectiveList import KH2Objective
-from List.configDict import locationType
+from List.configDict import locationCategory, locationType
 from List.inventory import misc
 from Module.newRandomize import ItemAssignment, SynthesisRecipe, WeaponStats
 from Module.weighting import LocationWeights
+
+
+def visible_item_assignments(item_assignments: list[ItemAssignment], puzzle_piece_rando: bool) -> list[ItemAssignment]:
+    # Without puzzle piece randomization the piece locations only hold their own pieces, for the puzzle rewards' logic
+    if puzzle_piece_rando:
+        return item_assignments
+    return [a for a in item_assignments if a.location.LocationCategory != locationCategory.PUZZLEPIECE]
 
 
 def item_spoiler_dictionary(
