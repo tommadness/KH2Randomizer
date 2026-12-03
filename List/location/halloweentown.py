@@ -30,9 +30,8 @@ class NodeId(StrEnum):
     DataVexen = "Data Vexen"
     HinterlandsDualityPiece2 = "Hinterlands Puzzle Piece (Duality #2)"
     TownSquareDualityPiece8 = "Halloween Town Square Puzzle Piece (Duality #8)"
-    SantasHouseFrontierPiece2 = "Santa's House Puzzle Piece (Frontier #2)"
+    SantasHousePieces = "Santa's House Puzzle Pieces"
     YuletideHillDaylightPiece12 = "Yuletide Hill Puzzle Piece (Daylight #12)"
-    SantasHouseDaylightPiece21 = "Santa's House Puzzle Piece (Daylight #21)"
     ShippingAndReceivingDaylightPiece44 = "Toy Factory: Shipping and Receiving Puzzle Piece (Daylight #44)"
     CurlyHillSunsetPiece21 = "Curly Hill Puzzle Piece (Sunset #21)"
     ShippingAndReceivingSunsetPiece25 = "Toy Factory: Shipping and Receiving Puzzle Piece (Sunset #25)"
@@ -83,16 +82,15 @@ class HTLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.Hinterlands][NodeId.HinterlandsChests] = keyblade_lambda
         self.logic[NodeId.CandyCaneLane][NodeId.CandyCaneLaneChests] = keyblade_lambda
         self.logic[NodeId.SantasHouse][NodeId.SantasHouseChests] = keyblade_lambda
+        self.logic[NodeId.TownSquare][NodeId.TownSquareDualityPiece8] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2)
+        self.logic[NodeId.OogieBoogie][NodeId.CurlyHillSunsetPiece21] = \
+            ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=3)
+        self.logic[NodeId.PrisonKeeper][NodeId.ShippingAndReceivingSunsetPiece25] = \
+            ItemPlacementHelpers.need_growth_levels(aerial_dodge=2)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.Graveyard] = ItemPlacementHelpers.ht1_check
             self.logic[NodeId.OogieBoogie][NodeId.LockShockBarrel] = ItemPlacementHelpers.ht2_check
-
-            self.logic[NodeId.TownSquare][NodeId.TownSquareDualityPiece8] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2)
-            self.logic[NodeId.OogieBoogie][NodeId.CurlyHillSunsetPiece21] = \
-                ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=3)
-            self.logic[NodeId.PrisonKeeper][NodeId.ShippingAndReceivingSunsetPiece25] = \
-                ItemPlacementHelpers.need_growth_levels(aerial_dodge=2)
         else:
             self.logic[START_NODE][NodeId.SantasHouse] = ItemPlacementHelpers.ht1_check
             self.logic[NodeId.Vexen][NodeId.FinklesteinsLab] = ItemPlacementHelpers.ht2_check
@@ -163,6 +161,29 @@ def make_graph(graph: LocationGraphBuilder):
         popup(549, CheckLocation.DataVexen, [ht, locationType.DataOrg]),
     ])
 
+    hinterlands_duality_piece_2 = graph.add_location(NodeId.HinterlandsDualityPiece2, [
+        puzzle_piece(117, CheckLocation.HinterlandsDualityPiece2, ht, pieces.DualityPiece),
+    ])
+    town_square_duality_piece_8 = graph.add_location(NodeId.TownSquareDualityPiece8, [
+        puzzle_piece(115, CheckLocation.TownSquareDualityPiece8, ht, pieces.DualityPiece),
+    ])
+    santas_house_pieces = graph.add_location(NodeId.SantasHousePieces, [
+        puzzle_piece(120, CheckLocation.SantasHouseFrontierPiece2, ht, pieces.FrontierPiece),
+        puzzle_piece(119, CheckLocation.SantasHouseDaylightPiece21, ht, pieces.DaylightPiece),
+    ])
+    yuletide_hill_daylight_piece_12 = graph.add_location(NodeId.YuletideHillDaylightPiece12, [
+        puzzle_piece(118, CheckLocation.YuletideHillDaylightPiece12, ht, pieces.DaylightPiece),
+    ])
+    shipping_and_receiving_daylight_piece_44 = graph.add_location(NodeId.ShippingAndReceivingDaylightPiece44, [
+        puzzle_piece(121, CheckLocation.ShippingAndReceivingDaylightPiece44, ht, pieces.DaylightPiece),
+    ])
+    curly_hill_sunset_piece_21 = graph.add_location(NodeId.CurlyHillSunsetPiece21, [
+        puzzle_piece(116, CheckLocation.CurlyHillSunsetPiece21, ht, pieces.SunsetPiece),
+    ])
+    shipping_and_receiving_sunset_piece_25 = graph.add_location(NodeId.ShippingAndReceivingSunsetPiece25, [
+        puzzle_piece(122, CheckLocation.ShippingAndReceivingSunsetPiece25, ht, pieces.SunsetPiece),
+    ])
+
     graph.register_superboss(data_vexen)
     
     graph.add_edge(finklesteins_lab, finklesteins_lab_chests)
@@ -171,6 +192,14 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(hinterlands, hinterlands_chests)
     graph.add_edge(candy_cane_lane, candy_cane_lane_chests)
     graph.add_edge(santas_house, santas_house_chests)
+
+    graph.add_edge(hinterlands, hinterlands_duality_piece_2)
+    graph.add_edge(town_square, town_square_duality_piece_8)
+    graph.add_edge(santas_house, santas_house_pieces)
+    graph.add_edge(candy_cane_lane, yuletide_hill_daylight_piece_12)
+    graph.add_edge(prison_keeper, shipping_and_receiving_daylight_piece_44)
+    graph.add_edge(oogie_boogie, curly_hill_sunset_piece_21)
+    graph.add_edge(prison_keeper, shipping_and_receiving_sunset_piece_25)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, graveyard)
@@ -191,40 +220,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.register_first_boss(oogie_boogie)
         graph.register_last_story_boss(experiment)
         graph.register_superboss(vexen)
-
-        # Puzzle pieces (regular graph only for now)
-        hinterlands_duality_piece_2 = graph.add_location(NodeId.HinterlandsDualityPiece2, [
-            puzzle_piece(117, CheckLocation.HinterlandsDualityPiece2, ht, pieces.DualityPiece),
-        ])
-        town_square_duality_piece_8 = graph.add_location(NodeId.TownSquareDualityPiece8, [
-            puzzle_piece(115, CheckLocation.TownSquareDualityPiece8, ht, pieces.DualityPiece),
-        ])
-        santas_house_frontier_piece_2 = graph.add_location(NodeId.SantasHouseFrontierPiece2, [
-            puzzle_piece(120, CheckLocation.SantasHouseFrontierPiece2, ht, pieces.FrontierPiece),
-        ])
-        yuletide_hill_daylight_piece_12 = graph.add_location(NodeId.YuletideHillDaylightPiece12, [
-            puzzle_piece(118, CheckLocation.YuletideHillDaylightPiece12, ht, pieces.DaylightPiece),
-        ])
-        santas_house_daylight_piece_21 = graph.add_location(NodeId.SantasHouseDaylightPiece21, [
-            puzzle_piece(119, CheckLocation.SantasHouseDaylightPiece21, ht, pieces.DaylightPiece),
-        ])
-        shipping_and_receiving_daylight_piece_44 = graph.add_location(NodeId.ShippingAndReceivingDaylightPiece44, [
-            puzzle_piece(121, CheckLocation.ShippingAndReceivingDaylightPiece44, ht, pieces.DaylightPiece),
-        ])
-        curly_hill_sunset_piece_21 = graph.add_location(NodeId.CurlyHillSunsetPiece21, [
-            puzzle_piece(116, CheckLocation.CurlyHillSunsetPiece21, ht, pieces.SunsetPiece),
-        ])
-        shipping_and_receiving_sunset_piece_25 = graph.add_location(NodeId.ShippingAndReceivingSunsetPiece25, [
-            puzzle_piece(122, CheckLocation.ShippingAndReceivingSunsetPiece25, ht, pieces.SunsetPiece),
-        ])
-        graph.add_edge(hinterlands, hinterlands_duality_piece_2)
-        graph.add_edge(town_square, town_square_duality_piece_8)
-        graph.add_edge(santas_house, santas_house_frontier_piece_2)
-        graph.add_edge(candy_cane_lane, yuletide_hill_daylight_piece_12)
-        graph.add_edge(santas_house, santas_house_daylight_piece_21)
-        graph.add_edge(prison_keeper, shipping_and_receiving_daylight_piece_44)
-        graph.add_edge(oogie_boogie, curly_hill_sunset_piece_21)
-        graph.add_edge(prison_keeper, shipping_and_receiving_sunset_piece_25)
     else:
         graph.add_edge(START_NODE, santas_house)
         graph.add_edge(santas_house, candy_cane_lane)

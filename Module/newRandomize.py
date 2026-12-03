@@ -399,9 +399,8 @@ class Randomizer:
             item_pool.extend(itertools.repeat(KH2Item(consumable.ApBoost), 50))
         if settings.promiseCharm:
             item_pool.append(Items.getPromiseCharm())
-        if settings.regular_rando:
-            # The puzzle rewards need the pieces even when they aren't randomized (they stay at their vanilla locations)
-            item_pool.extend(Items.getPuzzlePieceTokens())
+        # The puzzle rewards need the pieces even when they aren't randomized (they stay at their vanilla locations)
+        item_pool.extend(Items.getPuzzlePieceTokens())
 
         # Remove various items from the pool based on settings
         item_ids_to_remove: list[int] = []

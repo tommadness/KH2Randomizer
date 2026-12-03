@@ -55,11 +55,10 @@ class NodeId(StrEnum):
     StationHeightsDaylightPiece28 = "Market Street: Station Heights Puzzle Piece (Daylight #28)"
     MansionPodRoomDaylightPiece31 = "Mansion: Pod Room Puzzle Piece (Daylight #31)"
     MansionFoyerDaylightPiece32 = "Mansion: Foyer Puzzle Piece (Daylight #32)"
-    SunsetHillSunsetPiece2 = "Sunset Hill Puzzle Piece (Sunset #2)"
+    SunsetHillPieces = "Sunset Hill Puzzle Pieces"
     SunsetTerraceSunsetPiece7 = "Sunset Terrace Puzzle Piece (Sunset #7)"
     SunsetTerraceSunsetPiece8 = "Sunset Terrace Puzzle Piece (Sunset #8)"
     OldMansionSunsetPiece10 = "The Old Mansion Puzzle Piece (Sunset #10)"
-    SunsetHillSunsetPiece13 = "Sunset Hill Puzzle Piece (Sunset #13)"
     TowerSunsetPiece15 = "The Tower Puzzle Piece (Sunset #15)"
     TowerWardrobeSunsetPiece22 = "Tower: Wardrobe Puzzle Piece (Sunset #22)"
     MansionWhiteRoomSunsetPiece24 = "Mansion: The White Room Puzzle Piece (Sunset #24)"
@@ -162,31 +161,30 @@ class TTLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.YenSidTowerEntryway][NodeId.YenSidTowerEntrywayChests] = lambda inv: ItemPlacementHelpers.tt3_check(inv) and keyblade_lambda(inv)
         self.logic[NodeId.SorcerersLoft][NodeId.SorcerersLoftChests] = lambda inv: ItemPlacementHelpers.tt3_check(inv) and keyblade_lambda(inv)
         self.logic[NodeId.TowerWardrobe][NodeId.TowerWardrobeChests] = lambda inv: ItemPlacementHelpers.tt3_check(inv) and keyblade_lambda(inv)
+        hj2_ad2_gl2 = ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2, glide=2)
+        self.logic[NodeId.MansionFoyer][NodeId.MansionFoyerDaylightPiece22] = \
+            ItemPlacementHelpers.need_growth_levels(glide=3)
+        # A missable piece needs all of the world's visits, so it's never logically skipped
+        self.logic[NodeId.MansionBasement][NodeId.MansionComputerRoomDaylightPiece23] = \
+            ItemPlacementHelpers.tt3_check
+        self.logic[NodeId.SeifersTrophy][NodeId.TramCommonDaylightPiece27] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1)
+        self.logic[NodeId.SeifersTrophy][NodeId.StationHeightsDaylightPiece28] = \
+            ItemPlacementHelpers.need_growth_levels(aerial_dodge=2, glide=3)
+        self.logic[NodeId.SunsetTerrace][NodeId.SunsetTerraceSunsetPiece8] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2)
+        self.logic[NodeId.MansionBonus][NodeId.OldMansionSunsetPiece10] = \
+            lambda inv: ItemPlacementHelpers.tt3_check(inv) and hj2_ad2_gl2(inv)
+        self.logic[NodeId.BetwixtAndBetween][NodeId.TowerSunsetPiece15] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2)
+        self.logic[NodeId.BetwixtAndBetween][NodeId.TowerWardrobeSunsetPiece22] = ItemPlacementHelpers.tt3_check
+        self.logic[NodeId.UndergroundConcourse][NodeId.UndergroundConcourseSunsetPiece45] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.OldMansion] = ItemPlacementHelpers.tt1_check
             self.logic[NodeId.ValorForm][NodeId.SeifersTrophy] = ItemPlacementHelpers.tt2_check
             self.logic[NodeId.LimitForm][NodeId.UndergroundConcourse] = ItemPlacementHelpers.tt3_check
             self.logic[NodeId.LimitForm][NodeId.MansionBonus] = ItemPlacementHelpers.tt3_check
-
-            hj2_ad2_gl2 = ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2, glide=2)
-            self.logic[NodeId.MansionFoyer][NodeId.MansionFoyerDaylightPiece22] = \
-                ItemPlacementHelpers.need_growth_levels(glide=3)
-            # A missable piece needs all of the world's visits, so it's never logically skipped
-            self.logic[NodeId.MansionBasement][NodeId.MansionComputerRoomDaylightPiece23] = \
-                ItemPlacementHelpers.tt3_check
-            self.logic[NodeId.SeifersTrophy][NodeId.TramCommonDaylightPiece27] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1)
-            self.logic[NodeId.SeifersTrophy][NodeId.StationHeightsDaylightPiece28] = \
-                ItemPlacementHelpers.need_growth_levels(aerial_dodge=2, glide=3)
-            self.logic[NodeId.SunsetTerrace][NodeId.SunsetTerraceSunsetPiece8] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2)
-            self.logic[NodeId.MansionBonus][NodeId.OldMansionSunsetPiece10] = \
-                lambda inv: ItemPlacementHelpers.tt3_check(inv) and hj2_ad2_gl2(inv)
-            self.logic[NodeId.BetwixtAndBetween][NodeId.TowerSunsetPiece15] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2)
-            self.logic[NodeId.BetwixtAndBetween][NodeId.TowerWardrobeSunsetPiece22] = ItemPlacementHelpers.tt3_check
-            self.logic[NodeId.UndergroundConcourse][NodeId.UndergroundConcourseSunsetPiece45] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1)
         else:
             self.logic[START_NODE][NodeId.CentralStation] = ItemPlacementHelpers.tt1_check
             self.logic[NodeId.BetwixtAndBetween][NodeId.SeifersTrophy] = ItemPlacementHelpers.tt2_check
@@ -312,6 +310,65 @@ def make_graph(graph: LocationGraphBuilder):
         popup(561, CheckLocation.DataAxelMagicBoost, [tt, locationType.DataOrg]),
     ])
 
+    tower_wardrobe_awakening_piece_5 = graph.add_location(NodeId.TowerWardrobeAwakeningPiece5, [
+        puzzle_piece(150, CheckLocation.TowerWardrobeAwakeningPiece5, tt, pieces.AwakeningPiece),
+    ])
+    station_plaza_frontier_piece_1 = graph.add_location(NodeId.StationPlazaFrontierPiece1, [
+        puzzle_piece(138, CheckLocation.StationPlazaFrontierPiece1, tt, pieces.FrontierPiece),
+    ])
+    tram_common_frontier_piece_5 = graph.add_location(NodeId.TramCommonFrontierPiece5, [
+        puzzle_piece(137, CheckLocation.TramCommonFrontierPiece5, tt, pieces.FrontierPiece),
+    ])
+    mansion_foyer_daylight_piece_22 = graph.add_location(NodeId.MansionFoyerDaylightPiece22, [
+        puzzle_piece(144, CheckLocation.MansionFoyerDaylightPiece22, tt, pieces.DaylightPiece),
+    ])
+    mansion_computer_room_daylight_piece_23 = graph.add_location(NodeId.MansionComputerRoomDaylightPiece23, [
+        puzzle_piece(147, CheckLocation.MansionComputerRoomDaylightPiece23, tt, pieces.DaylightPiece),
+    ])
+    tram_common_daylight_piece_27 = graph.add_location(NodeId.TramCommonDaylightPiece27, [
+        puzzle_piece(136, CheckLocation.TramCommonDaylightPiece27, tt, pieces.DaylightPiece),
+    ])
+    station_heights_daylight_piece_28 = graph.add_location(NodeId.StationHeightsDaylightPiece28, [
+        puzzle_piece(135, CheckLocation.StationHeightsDaylightPiece28, tt, pieces.DaylightPiece),
+    ])
+    mansion_pod_room_daylight_piece_31 = graph.add_location(NodeId.MansionPodRoomDaylightPiece31, [
+        puzzle_piece(148, CheckLocation.MansionPodRoomDaylightPiece31, tt, pieces.DaylightPiece),
+    ])
+    mansion_foyer_daylight_piece_32 = graph.add_location(NodeId.MansionFoyerDaylightPiece32, [
+        puzzle_piece(145, CheckLocation.MansionFoyerDaylightPiece32, tt, pieces.DaylightPiece),
+    ])
+    sunset_hill_pieces = graph.add_location(NodeId.SunsetHillPieces, [
+        puzzle_piece(141, CheckLocation.SunsetHillSunsetPiece2, tt, pieces.SunsetPiece),
+        puzzle_piece(142, CheckLocation.SunsetHillSunsetPiece13, tt, pieces.SunsetPiece),
+    ])
+    sunset_terrace_sunset_piece_7 = graph.add_location(NodeId.SunsetTerraceSunsetPiece7, [
+        puzzle_piece(140, CheckLocation.SunsetTerraceSunsetPiece7, tt, pieces.SunsetPiece),
+    ])
+    sunset_terrace_sunset_piece_8 = graph.add_location(NodeId.SunsetTerraceSunsetPiece8, [
+        puzzle_piece(139, CheckLocation.SunsetTerraceSunsetPiece8, tt, pieces.SunsetPiece),
+    ])
+    old_mansion_sunset_piece_10 = graph.add_location(NodeId.OldMansionSunsetPiece10, [
+        puzzle_piece(143, CheckLocation.OldMansionSunsetPiece10, tt, pieces.SunsetPiece),
+    ])
+    tower_sunset_piece_15 = graph.add_location(NodeId.TowerSunsetPiece15, [
+        puzzle_piece(149, CheckLocation.TowerSunsetPiece15, tt, pieces.SunsetPiece),
+    ])
+    tower_wardrobe_sunset_piece_22 = graph.add_location(NodeId.TowerWardrobeSunsetPiece22, [
+        puzzle_piece(151, CheckLocation.TowerWardrobeSunsetPiece22, tt, pieces.SunsetPiece),
+    ])
+    mansion_white_room_sunset_piece_24 = graph.add_location(NodeId.MansionWhiteRoomSunsetPiece24, [
+        puzzle_piece(146, CheckLocation.MansionWhiteRoomSunsetPiece24, tt, pieces.SunsetPiece),
+    ])
+    tunnelway_sunset_piece_31 = graph.add_location(NodeId.TunnelwaySunsetPiece31, [
+        puzzle_piece(152, CheckLocation.TunnelwaySunsetPiece31, tt, pieces.SunsetPiece),
+    ])
+    underground_concourse_sunset_piece_38 = graph.add_location(NodeId.UndergroundConcourseSunsetPiece38, [
+        puzzle_piece(154, CheckLocation.UndergroundConcourseSunsetPiece38, tt, pieces.SunsetPiece),
+    ])
+    underground_concourse_sunset_piece_45 = graph.add_location(NodeId.UndergroundConcourseSunsetPiece45, [
+        puzzle_piece(153, CheckLocation.UndergroundConcourseSunsetPiece45, tt, pieces.SunsetPiece),
+    ])
+
     graph.register_superboss(data_axel)
     
     graph.add_edge(old_mansion, old_mansion_chests)
@@ -329,6 +386,26 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(mansion_dining_room, mansion_dining_room_chests)
     graph.add_edge(mansion_library, mansion_library_chests)
     graph.add_edge(mansion_basement, mansion_basement_chests)
+
+    graph.add_edge(tower_wardrobe, tower_wardrobe_awakening_piece_5)
+    graph.add_edge(seifers_trophy, station_plaza_frontier_piece_1)
+    graph.add_edge(seifers_trophy, tram_common_frontier_piece_5)
+    graph.add_edge(mansion_foyer, mansion_foyer_daylight_piece_22)
+    graph.add_edge(mansion_basement, mansion_computer_room_daylight_piece_23)
+    graph.add_edge(seifers_trophy, tram_common_daylight_piece_27)
+    graph.add_edge(seifers_trophy, station_heights_daylight_piece_28)
+    graph.add_edge(mansion_basement, mansion_pod_room_daylight_piece_31)
+    graph.add_edge(mansion_foyer, mansion_foyer_daylight_piece_32)
+    graph.add_edge(sunset_terrace, sunset_hill_pieces)
+    graph.add_edge(sunset_terrace, sunset_terrace_sunset_piece_7)
+    graph.add_edge(sunset_terrace, sunset_terrace_sunset_piece_8)
+    graph.add_edge(mansion_bonus, old_mansion_sunset_piece_10)
+    graph.add_edge(betwixt_and_between, tower_sunset_piece_15)
+    graph.add_edge(betwixt_and_between, tower_wardrobe_sunset_piece_22)
+    graph.add_edge(mansion_foyer, mansion_white_room_sunset_piece_24)
+    graph.add_edge(tunnelway, tunnelway_sunset_piece_31)
+    graph.add_edge(underground_concourse, underground_concourse_sunset_piece_38)
+    graph.add_edge(underground_concourse, underground_concourse_sunset_piece_45)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, old_mansion)
@@ -356,88 +433,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(betwixt_and_between, data_axel, RequirementEdge(battle=True))
         graph.register_first_boss(valor_form)
         graph.register_last_story_boss(betwixt_and_between)
-
-        # Puzzle pieces (regular graph only for now)
-        tower_wardrobe_awakening_piece_5 = graph.add_location(NodeId.TowerWardrobeAwakeningPiece5, [
-            puzzle_piece(150, CheckLocation.TowerWardrobeAwakeningPiece5, tt, pieces.AwakeningPiece),
-        ])
-        station_plaza_frontier_piece_1 = graph.add_location(NodeId.StationPlazaFrontierPiece1, [
-            puzzle_piece(138, CheckLocation.StationPlazaFrontierPiece1, tt, pieces.FrontierPiece),
-        ])
-        tram_common_frontier_piece_5 = graph.add_location(NodeId.TramCommonFrontierPiece5, [
-            puzzle_piece(137, CheckLocation.TramCommonFrontierPiece5, tt, pieces.FrontierPiece),
-        ])
-        mansion_foyer_daylight_piece_22 = graph.add_location(NodeId.MansionFoyerDaylightPiece22, [
-            puzzle_piece(144, CheckLocation.MansionFoyerDaylightPiece22, tt, pieces.DaylightPiece),
-        ])
-        mansion_computer_room_daylight_piece_23 = graph.add_location(NodeId.MansionComputerRoomDaylightPiece23, [
-            puzzle_piece(147, CheckLocation.MansionComputerRoomDaylightPiece23, tt, pieces.DaylightPiece),
-        ])
-        tram_common_daylight_piece_27 = graph.add_location(NodeId.TramCommonDaylightPiece27, [
-            puzzle_piece(136, CheckLocation.TramCommonDaylightPiece27, tt, pieces.DaylightPiece),
-        ])
-        station_heights_daylight_piece_28 = graph.add_location(NodeId.StationHeightsDaylightPiece28, [
-            puzzle_piece(135, CheckLocation.StationHeightsDaylightPiece28, tt, pieces.DaylightPiece),
-        ])
-        mansion_pod_room_daylight_piece_31 = graph.add_location(NodeId.MansionPodRoomDaylightPiece31, [
-            puzzle_piece(148, CheckLocation.MansionPodRoomDaylightPiece31, tt, pieces.DaylightPiece),
-        ])
-        mansion_foyer_daylight_piece_32 = graph.add_location(NodeId.MansionFoyerDaylightPiece32, [
-            puzzle_piece(145, CheckLocation.MansionFoyerDaylightPiece32, tt, pieces.DaylightPiece),
-        ])
-        sunset_hill_sunset_piece_2 = graph.add_location(NodeId.SunsetHillSunsetPiece2, [
-            puzzle_piece(141, CheckLocation.SunsetHillSunsetPiece2, tt, pieces.SunsetPiece),
-        ])
-        sunset_terrace_sunset_piece_7 = graph.add_location(NodeId.SunsetTerraceSunsetPiece7, [
-            puzzle_piece(140, CheckLocation.SunsetTerraceSunsetPiece7, tt, pieces.SunsetPiece),
-        ])
-        sunset_terrace_sunset_piece_8 = graph.add_location(NodeId.SunsetTerraceSunsetPiece8, [
-            puzzle_piece(139, CheckLocation.SunsetTerraceSunsetPiece8, tt, pieces.SunsetPiece),
-        ])
-        old_mansion_sunset_piece_10 = graph.add_location(NodeId.OldMansionSunsetPiece10, [
-            puzzle_piece(143, CheckLocation.OldMansionSunsetPiece10, tt, pieces.SunsetPiece),
-        ])
-        sunset_hill_sunset_piece_13 = graph.add_location(NodeId.SunsetHillSunsetPiece13, [
-            puzzle_piece(142, CheckLocation.SunsetHillSunsetPiece13, tt, pieces.SunsetPiece),
-        ])
-        tower_sunset_piece_15 = graph.add_location(NodeId.TowerSunsetPiece15, [
-            puzzle_piece(149, CheckLocation.TowerSunsetPiece15, tt, pieces.SunsetPiece),
-        ])
-        tower_wardrobe_sunset_piece_22 = graph.add_location(NodeId.TowerWardrobeSunsetPiece22, [
-            puzzle_piece(151, CheckLocation.TowerWardrobeSunsetPiece22, tt, pieces.SunsetPiece),
-        ])
-        mansion_white_room_sunset_piece_24 = graph.add_location(NodeId.MansionWhiteRoomSunsetPiece24, [
-            puzzle_piece(146, CheckLocation.MansionWhiteRoomSunsetPiece24, tt, pieces.SunsetPiece),
-        ])
-        tunnelway_sunset_piece_31 = graph.add_location(NodeId.TunnelwaySunsetPiece31, [
-            puzzle_piece(152, CheckLocation.TunnelwaySunsetPiece31, tt, pieces.SunsetPiece),
-        ])
-        underground_concourse_sunset_piece_38 = graph.add_location(NodeId.UndergroundConcourseSunsetPiece38, [
-            puzzle_piece(154, CheckLocation.UndergroundConcourseSunsetPiece38, tt, pieces.SunsetPiece),
-        ])
-        underground_concourse_sunset_piece_45 = graph.add_location(NodeId.UndergroundConcourseSunsetPiece45, [
-            puzzle_piece(153, CheckLocation.UndergroundConcourseSunsetPiece45, tt, pieces.SunsetPiece),
-        ])
-        graph.add_edge(tower_wardrobe, tower_wardrobe_awakening_piece_5)
-        graph.add_edge(seifers_trophy, station_plaza_frontier_piece_1)
-        graph.add_edge(seifers_trophy, tram_common_frontier_piece_5)
-        graph.add_edge(mansion_foyer, mansion_foyer_daylight_piece_22)
-        graph.add_edge(mansion_basement, mansion_computer_room_daylight_piece_23)
-        graph.add_edge(seifers_trophy, tram_common_daylight_piece_27)
-        graph.add_edge(seifers_trophy, station_heights_daylight_piece_28)
-        graph.add_edge(mansion_basement, mansion_pod_room_daylight_piece_31)
-        graph.add_edge(mansion_foyer, mansion_foyer_daylight_piece_32)
-        graph.add_edge(sunset_terrace, sunset_hill_sunset_piece_2)
-        graph.add_edge(sunset_terrace, sunset_terrace_sunset_piece_7)
-        graph.add_edge(sunset_terrace, sunset_terrace_sunset_piece_8)
-        graph.add_edge(mansion_bonus, old_mansion_sunset_piece_10)
-        graph.add_edge(sunset_terrace, sunset_hill_sunset_piece_13)
-        graph.add_edge(betwixt_and_between, tower_sunset_piece_15)
-        graph.add_edge(betwixt_and_between, tower_wardrobe_sunset_piece_22)
-        graph.add_edge(mansion_foyer, mansion_white_room_sunset_piece_24)
-        graph.add_edge(tunnelway, tunnelway_sunset_piece_31)
-        graph.add_edge(underground_concourse, underground_concourse_sunset_piece_38)
-        graph.add_edge(underground_concourse, underground_concourse_sunset_piece_45)
     else:
         graph.add_edge(START_NODE, central_station)
         graph.add_edge(central_station, underground_concourse)

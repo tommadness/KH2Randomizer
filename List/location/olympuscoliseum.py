@@ -44,8 +44,7 @@ class NodeId(StrEnum):
     LockDualityPiece10 = "The Lock Puzzle Piece (Duality #10)"
     PassageDaylightPiece25 = "Cave of the Dead: Passage Puzzle Piece (Daylight #25)"
     CavernsEntranceDaylightPiece34 = "Underworld Caverns: Entrance Puzzle Piece (Daylight #34)"
-    LostRoadDaylightPiece40 = "Underworld Caverns: The Lost Road Puzzle Piece (Daylight #40)"
-    LostRoadDaylightPiece46 = "Underworld Caverns: The Lost Road Puzzle Piece (Daylight #46)"
+    LostRoadDaylightPieces = "Underworld Caverns: The Lost Road Puzzle Pieces (Daylight #40, #46)"
 
 
 class CheckLocation(StrEnum):
@@ -117,6 +116,12 @@ class OCLogicGraph(DefaultLogicGraph):
         pain_and_panic_check = ItemPlacementHelpers.dc2_check
         cerberus_cup_check = lambda inv: ItemPlacementHelpers.ht1_check(inv) and ItemPlacementHelpers.ag1_check(inv) and ItemPlacementHelpers.pl1_check(inv)
         goddess_of_fate_check = lambda inv: cerberus_cup_check(inv) and pain_and_panic_check(inv) and ItemPlacementHelpers.twtnw_post_saix_check(inv)
+        self.logic[NodeId.Passage][NodeId.PassageDaylightPiece25] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1, glide=3)
+        self.logic[NodeId.CavernsEntrance][NodeId.CavernsEntranceDaylightPiece34] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+        self.logic[NodeId.LostRoad][NodeId.LostRoadDaylightPieces] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.Passage] = ItemPlacementHelpers.oc1_check
             self.logic[NodeId.Hydra][NodeId.AuronsStatue] = ItemPlacementHelpers.oc2_check
@@ -124,15 +129,6 @@ class OCLogicGraph(DefaultLogicGraph):
             self.logic[NodeId.Hydra][NodeId.CerberusCup] = cerberus_cup_check
             self.logic[NodeId.Hades][NodeId.GoddessOfFateCup] = goddess_of_fate_check
             self.logic[NodeId.Hades][NodeId.ParadoxCups] = lambda inv: ItemPlacementHelpers.need_forms(inv) and ItemPlacementHelpers.need_summons(inv)
-
-            self.logic[NodeId.Passage][NodeId.PassageDaylightPiece25] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1, glide=3)
-            self.logic[NodeId.CavernsEntrance][NodeId.CavernsEntranceDaylightPiece34] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
-            self.logic[NodeId.LostRoad][NodeId.LostRoadDaylightPiece40] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
-            self.logic[NodeId.LostRoad][NodeId.LostRoadDaylightPiece46] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
         else:
             self.logic[START_NODE][NodeId.UnderworldEntrance] = ItemPlacementHelpers.oc1_check
             self.logic[NodeId.Zexion][NodeId.CerberusBonus] = ItemPlacementHelpers.oc2_check
@@ -246,6 +242,32 @@ def make_graph(graph: LocationGraphBuilder):
         popup(551, CheckLocation.DataZexionLostIllusion, [oc, locationType.DataOrg]),
     ])
 
+    cave_of_the_dead_entrance_heart_piece_3 = graph.add_location(NodeId.CaveOfTheDeadEntranceHeartPiece3, [
+        puzzle_piece(80, CheckLocation.CaveOfTheDeadEntranceHeartPiece3, oc, pieces.HeartPiece),
+    ])
+    atrium_heart_piece_4 = graph.add_location(NodeId.AtriumHeartPiece4, [
+        puzzle_piece(88, CheckLocation.AtriumHeartPiece4, oc, pieces.HeartPiece),
+    ])
+    caverns_entrance_heart_piece_9 = graph.add_location(NodeId.CavernsEntranceHeartPiece9, [
+        puzzle_piece(81, CheckLocation.CavernsEntranceHeartPiece9, oc, pieces.HeartPiece),
+    ])
+    lost_road_duality_piece_6 = graph.add_location(NodeId.LostRoadDualityPiece6, [
+        puzzle_piece(87, CheckLocation.LostRoadDualityPiece6, oc, pieces.DualityPiece),
+    ])
+    lock_duality_piece_10 = graph.add_location(NodeId.LockDualityPiece10, [
+        puzzle_piece(83, CheckLocation.LockDualityPiece10, oc, pieces.DualityPiece),
+    ])
+    passage_daylight_piece_25 = graph.add_location(NodeId.PassageDaylightPiece25, [
+        puzzle_piece(84, CheckLocation.PassageDaylightPiece25, oc, pieces.DaylightPiece),
+    ])
+    caverns_entrance_daylight_piece_34 = graph.add_location(NodeId.CavernsEntranceDaylightPiece34, [
+        puzzle_piece(82, CheckLocation.CavernsEntranceDaylightPiece34, oc, pieces.DaylightPiece),
+    ])
+    lost_road_daylight_pieces = graph.add_location(NodeId.LostRoadDaylightPieces, [
+        puzzle_piece(86, CheckLocation.LostRoadDaylightPiece40, oc, pieces.DaylightPiece),
+        puzzle_piece(85, CheckLocation.LostRoadDaylightPiece46, oc, pieces.DaylightPiece),
+    ])
+
     graph.register_superboss(data_zexion)
     
     graph.add_edge(passage, passage_chests)
@@ -255,6 +277,15 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(lost_road, lost_road_chests)
     graph.add_edge(atrium, atrium_chests)
     graph.add_edge(lock, lock_chests)
+
+    graph.add_edge(passage, cave_of_the_dead_entrance_heart_piece_3)
+    graph.add_edge(atrium, atrium_heart_piece_4)
+    graph.add_edge(caverns_entrance, caverns_entrance_heart_piece_9)
+    graph.add_edge(lost_road, lost_road_duality_piece_6)
+    graph.add_edge(lock, lock_duality_piece_10)
+    graph.add_edge(passage, passage_daylight_piece_25)
+    graph.add_edge(caverns_entrance, caverns_entrance_daylight_piece_34)
+    graph.add_edge(lost_road, lost_road_daylight_pieces)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, passage)
@@ -283,44 +314,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.register_first_boss(hydra)
         graph.register_last_story_boss(hades)
         graph.register_superboss(zexion)
-
-        # Puzzle pieces (regular graph only for now)
-        cave_of_the_dead_entrance_heart_piece_3 = graph.add_location(NodeId.CaveOfTheDeadEntranceHeartPiece3, [
-            puzzle_piece(80, CheckLocation.CaveOfTheDeadEntranceHeartPiece3, oc, pieces.HeartPiece),
-        ])
-        atrium_heart_piece_4 = graph.add_location(NodeId.AtriumHeartPiece4, [
-            puzzle_piece(88, CheckLocation.AtriumHeartPiece4, oc, pieces.HeartPiece),
-        ])
-        caverns_entrance_heart_piece_9 = graph.add_location(NodeId.CavernsEntranceHeartPiece9, [
-            puzzle_piece(81, CheckLocation.CavernsEntranceHeartPiece9, oc, pieces.HeartPiece),
-        ])
-        lost_road_duality_piece_6 = graph.add_location(NodeId.LostRoadDualityPiece6, [
-            puzzle_piece(87, CheckLocation.LostRoadDualityPiece6, oc, pieces.DualityPiece),
-        ])
-        lock_duality_piece_10 = graph.add_location(NodeId.LockDualityPiece10, [
-            puzzle_piece(83, CheckLocation.LockDualityPiece10, oc, pieces.DualityPiece),
-        ])
-        passage_daylight_piece_25 = graph.add_location(NodeId.PassageDaylightPiece25, [
-            puzzle_piece(84, CheckLocation.PassageDaylightPiece25, oc, pieces.DaylightPiece),
-        ])
-        caverns_entrance_daylight_piece_34 = graph.add_location(NodeId.CavernsEntranceDaylightPiece34, [
-            puzzle_piece(82, CheckLocation.CavernsEntranceDaylightPiece34, oc, pieces.DaylightPiece),
-        ])
-        lost_road_daylight_piece_40 = graph.add_location(NodeId.LostRoadDaylightPiece40, [
-            puzzle_piece(86, CheckLocation.LostRoadDaylightPiece40, oc, pieces.DaylightPiece),
-        ])
-        lost_road_daylight_piece_46 = graph.add_location(NodeId.LostRoadDaylightPiece46, [
-            puzzle_piece(85, CheckLocation.LostRoadDaylightPiece46, oc, pieces.DaylightPiece),
-        ])
-        graph.add_edge(passage, cave_of_the_dead_entrance_heart_piece_3)
-        graph.add_edge(atrium, atrium_heart_piece_4)
-        graph.add_edge(caverns_entrance, caverns_entrance_heart_piece_9)
-        graph.add_edge(lost_road, lost_road_duality_piece_6)
-        graph.add_edge(lock, lock_duality_piece_10)
-        graph.add_edge(passage, passage_daylight_piece_25)
-        graph.add_edge(caverns_entrance, caverns_entrance_daylight_piece_34)
-        graph.add_edge(lost_road, lost_road_daylight_piece_40)
-        graph.add_edge(lost_road, lost_road_daylight_piece_46)
     else:
         graph.add_edge(START_NODE, underworld_entrance)
         graph.add_edge(underworld_entrance, passage)

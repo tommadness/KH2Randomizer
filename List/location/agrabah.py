@@ -26,23 +26,19 @@ class NodeId(StrEnum):
     TreasureRoom = "Treasure Room"
     TreasureRoomChests = "Treasure Room Chests"
     ElementalLords = "Elemental Lords"
+    SandsweptRuins = "Sandswept Ruins"
     RuinedChamber = "Ruined Chamber"
     RuinedChamberChests = "Ruined Chamber Chests"
     GenieJafar = "Genie Jafar"
     Lexaeus = "AS Lexaeus"
     DataLexaeus = "Data Lexaeus"
-    AgrabahDualityPiece5 = "Agrabah Puzzle Piece (Duality #5)"
-    AgrabahFrontierPiece3 = "Agrabah Puzzle Piece (Frontier #3)"
+    AgrabahPieces = "Agrabah Puzzle Pieces"
     BazaarFrontierPiece9 = "Bazaar Puzzle Piece (Frontier #9)"
     ValleyOfStoneFrontierPiece10 = "The Cave of Wonders: Valley of Stone Puzzle Piece (Frontier #10)"
     TreasureRoomDaylightPiece6 = "The Cave of Wonders: Treasure Room Puzzle Piece (Daylight #6)"
-    ChasmOfChallengesDaylightPiece10 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #10)"
-    ChasmOfChallengesDaylightPiece11 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #11)"
+    ChasmOfChallengesPieces = "The Cave of Wonders: Chasm of Challenges Puzzle Pieces"
     CaveEntranceDaylightPiece29 = "The Cave of Wonders: Entrance Puzzle Piece (Daylight #29)"
-    SandsweptRuinsDaylightPiece35 = "Sandswept Ruins Puzzle Piece (Daylight #35)"
-    ChasmOfChallengesDaylightPiece37 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #37)"
-    SandsweptRuinsDaylightPiece41 = "Sandswept Ruins Puzzle Piece (Daylight #41)"
-    SandsweptRuinsSunsetPiece18 = "Sandswept Ruins Puzzle Piece (Sunset #18)"
+    SandsweptRuinsPieces = "Sandswept Ruins Puzzle Pieces"
     TreasureRoomSunsetPiece23 = "The Cave of Wonders: Treasure Room Puzzle Piece (Sunset #23)"
     BazaarSunsetPiece41 = "Bazaar Puzzle Piece (Sunset #41)"
 
@@ -92,8 +88,8 @@ class CheckLocation(StrEnum):
     ChasmOfChallengesDaylightPiece10 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #10)"
     ChasmOfChallengesDaylightPiece11 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #11)"
     CaveEntranceDaylightPiece29 = "The Cave of Wonders: Entrance Puzzle Piece (Daylight #29)"
-    SandsweptRuinsDaylightPiece35 = "Sandswept Ruins Puzzle Piece (Daylight #35)"
     ChasmOfChallengesDaylightPiece37 = "The Cave of Wonders: Chasm of Challenges Puzzle Piece (Daylight #37)"
+    SandsweptRuinsDaylightPiece35 = "Sandswept Ruins Puzzle Piece (Daylight #35)"
     SandsweptRuinsDaylightPiece41 = "Sandswept Ruins Puzzle Piece (Daylight #41)"
     SandsweptRuinsSunsetPiece18 = "Sandswept Ruins Puzzle Piece (Sunset #18)"
     TreasureRoomSunsetPiece23 = "The Cave of Wonders: Treasure Room Puzzle Piece (Sunset #23)"
@@ -111,16 +107,16 @@ class AGLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.ChasmOfChallenges][NodeId.ChasmOfChallengesChests] = keyblade_lambda
         self.logic[NodeId.TreasureRoom][NodeId.TreasureRoomChests] = keyblade_lambda
         self.logic[NodeId.RuinedChamber][NodeId.RuinedChamberChests] = keyblade_lambda
+        self.logic[NodeId.TreasureRoom][NodeId.TreasureRoomSunsetPiece23] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=3)
+        self.logic[NodeId.Bazaar][NodeId.BazaarSunsetPiece41] = ItemPlacementHelpers.need_growth_levels(high_jump=2)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.AgrabahMapPopup] = ItemPlacementHelpers.ag1_check
-            self.logic[NodeId.ElementalLords][NodeId.RuinedChamber] = lambda inv : ItemPlacementHelpers.ag2_check(inv) and ItemPlacementHelpers.need_fire_blizzard_thunder(inv)
-
-            self.logic[NodeId.TreasureRoom][NodeId.TreasureRoomSunsetPiece23] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=3)
-            self.logic[NodeId.Bazaar][NodeId.BazaarSunsetPiece41] = ItemPlacementHelpers.need_growth_levels(high_jump=2)
+            self.logic[NodeId.ElementalLords][NodeId.SandsweptRuins] = ItemPlacementHelpers.ag2_check
+            self.logic[NodeId.SandsweptRuins][NodeId.RuinedChamber] = ItemPlacementHelpers.need_fire_blizzard_thunder
         else:
             self.logic[START_NODE][NodeId.Agrabah] = ItemPlacementHelpers.ag1_check
-            self.logic[NodeId.PalaceWalls][NodeId.RuinedChamber] = ItemPlacementHelpers.need_fire_blizzard_thunder
+            self.logic[NodeId.SandsweptRuins][NodeId.RuinedChamber] = ItemPlacementHelpers.need_fire_blizzard_thunder
             self.logic[NodeId.Lexaeus][NodeId.AgrabahMapPopup] = ItemPlacementHelpers.ag2_check
 
 
@@ -188,6 +184,7 @@ def make_graph(graph: LocationGraphBuilder):
         item_bonus(37, CheckLocation.ElementalLordsBonus, ag, vanilla=ability.FinishingLeap),
         popup(300, CheckLocation.LampCharm, ag, vanilla=summon.LampCharm),
     ])
+    carpet_area = graph.add_location(NodeId.SandsweptRuins, [])
     ruined_chamber_chests = graph.add_location(NodeId.RuinedChamberChests, [
         chest(34, CheckLocation.RuinedChamberTornPages, ag, vanilla=misc.TornPages),
         chest(486, CheckLocation.RuinedChamberRuinsMap, ag),
@@ -205,6 +202,41 @@ def make_graph(graph: LocationGraphBuilder):
         popup(550, CheckLocation.DataLexaeus, [ag, locationType.DataOrg]),
     ])
 
+    agrabah_pieces = graph.add_location(NodeId.AgrabahPieces, [
+        puzzle_piece(0, CheckLocation.AgrabahDualityPiece5, ag, pieces.DualityPiece),
+        puzzle_piece(1, CheckLocation.AgrabahFrontierPiece3, ag, pieces.FrontierPiece),
+    ])
+    bazaar_frontier_piece_9 = graph.add_location(NodeId.BazaarFrontierPiece9, [
+        puzzle_piece(2, CheckLocation.BazaarFrontierPiece9, ag, pieces.FrontierPiece),
+    ])
+    valley_of_stone_frontier_piece_10 = graph.add_location(NodeId.ValleyOfStoneFrontierPiece10, [
+        puzzle_piece(7, CheckLocation.ValleyOfStoneFrontierPiece10, ag, pieces.FrontierPiece),
+    ])
+    treasure_room_daylight_piece_6 = graph.add_location(NodeId.TreasureRoomDaylightPiece6, [
+        puzzle_piece(5, CheckLocation.TreasureRoomDaylightPiece6, ag, pieces.DaylightPiece),
+    ])
+    chasm_of_challenges_pieces = graph.add_location(NodeId.ChasmOfChallengesPieces, [
+        puzzle_piece(10, CheckLocation.ChasmOfChallengesDaylightPiece10, ag, pieces.DaylightPiece),
+        puzzle_piece(9, CheckLocation.ChasmOfChallengesDaylightPiece11, ag, pieces.DaylightPiece),
+        puzzle_piece(8, CheckLocation.ChasmOfChallengesDaylightPiece37, ag, pieces.DaylightPiece),
+    ])
+    cave_entrance_daylight_piece_29 = graph.add_location(NodeId.CaveEntranceDaylightPiece29, [
+        puzzle_piece(4, CheckLocation.CaveEntranceDaylightPiece29, ag, pieces.DaylightPiece),
+    ])
+    
+    carpet_area_pieces = graph.add_location(NodeId.SandsweptRuinsPieces, [
+        puzzle_piece(12, CheckLocation.SandsweptRuinsDaylightPiece35, ag, pieces.DaylightPiece),
+        puzzle_piece(11, CheckLocation.SandsweptRuinsDaylightPiece41, ag, pieces.DaylightPiece),
+        puzzle_piece(13, CheckLocation.SandsweptRuinsSunsetPiece18, ag, pieces.SunsetPiece),
+    ])
+    treasure_room_sunset_piece_23 = graph.add_location(NodeId.TreasureRoomSunsetPiece23, [
+        puzzle_piece(6, CheckLocation.TreasureRoomSunsetPiece23, ag, pieces.SunsetPiece),
+    ])
+    bazaar_sunset_piece_41 = graph.add_location(NodeId.BazaarSunsetPiece41, [
+        puzzle_piece(3, CheckLocation.BazaarSunsetPiece41, ag, pieces.SunsetPiece),
+    ])
+
+
     graph.register_superboss(data_lexaeus)
 
     graph.add_edge(agrabah, agrabah_chests)
@@ -215,6 +247,16 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(chasm_of_challenges, chasm_of_challenges_chests)
     graph.add_edge(treasure_room, treasure_room_chests)
     graph.add_edge(ruined_chamber, ruined_chamber_chests)
+
+    graph.add_edge(agrabah, agrabah_pieces)
+    graph.add_edge(bazaar, bazaar_frontier_piece_9)
+    graph.add_edge(bazaar, bazaar_sunset_piece_41)
+    graph.add_edge(cave_of_wonders_entrance, cave_entrance_daylight_piece_29)
+    graph.add_edge(valley_of_stone, valley_of_stone_frontier_piece_10)
+    graph.add_edge(chasm_of_challenges, chasm_of_challenges_pieces)
+    graph.add_edge(treasure_room, treasure_room_sunset_piece_23)
+    graph.add_edge(treasure_room, treasure_room_daylight_piece_6)
+    graph.add_edge(carpet_area, carpet_area_pieces)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, agrabah_map_popup)
@@ -228,76 +270,20 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(chasm_of_challenges, treasure_room_bonus, RequirementEdge(battle=True))
         graph.add_edge(treasure_room_bonus, treasure_room)
         graph.add_edge(treasure_room, elemental_lords, RequirementEdge(battle=True))
-        graph.add_edge(elemental_lords, ruined_chamber, RequirementEdge(battle=True))
+        graph.add_edge(elemental_lords, carpet_area, RequirementEdge(battle=True))
+        graph.add_edge(carpet_area, ruined_chamber, RequirementEdge(battle=True))
         graph.add_edge(ruined_chamber, genie_jafar, RequirementEdge(battle=True))
         graph.add_edge(genie_jafar, lexaeus, RequirementEdge(battle=True))
         graph.add_edge(lexaeus, data_lexaeus)
         graph.register_superboss(lexaeus)
         graph.register_first_boss(elemental_lords)
         graph.register_last_story_boss(genie_jafar)
-
-        # Puzzle pieces (regular graph only for now)
-        agrabah_duality_piece_5 = graph.add_location(NodeId.AgrabahDualityPiece5, [
-            puzzle_piece(0, CheckLocation.AgrabahDualityPiece5, ag, pieces.DualityPiece),
-        ])
-        agrabah_frontier_piece_3 = graph.add_location(NodeId.AgrabahFrontierPiece3, [
-            puzzle_piece(1, CheckLocation.AgrabahFrontierPiece3, ag, pieces.FrontierPiece),
-        ])
-        bazaar_frontier_piece_9 = graph.add_location(NodeId.BazaarFrontierPiece9, [
-            puzzle_piece(2, CheckLocation.BazaarFrontierPiece9, ag, pieces.FrontierPiece),
-        ])
-        valley_of_stone_frontier_piece_10 = graph.add_location(NodeId.ValleyOfStoneFrontierPiece10, [
-            puzzle_piece(7, CheckLocation.ValleyOfStoneFrontierPiece10, ag, pieces.FrontierPiece),
-        ])
-        treasure_room_daylight_piece_6 = graph.add_location(NodeId.TreasureRoomDaylightPiece6, [
-            puzzle_piece(5, CheckLocation.TreasureRoomDaylightPiece6, ag, pieces.DaylightPiece),
-        ])
-        chasm_of_challenges_daylight_piece_10 = graph.add_location(NodeId.ChasmOfChallengesDaylightPiece10, [
-            puzzle_piece(10, CheckLocation.ChasmOfChallengesDaylightPiece10, ag, pieces.DaylightPiece),
-        ])
-        chasm_of_challenges_daylight_piece_11 = graph.add_location(NodeId.ChasmOfChallengesDaylightPiece11, [
-            puzzle_piece(9, CheckLocation.ChasmOfChallengesDaylightPiece11, ag, pieces.DaylightPiece),
-        ])
-        cave_entrance_daylight_piece_29 = graph.add_location(NodeId.CaveEntranceDaylightPiece29, [
-            puzzle_piece(4, CheckLocation.CaveEntranceDaylightPiece29, ag, pieces.DaylightPiece),
-        ])
-        sandswept_ruins_daylight_piece_35 = graph.add_location(NodeId.SandsweptRuinsDaylightPiece35, [
-            puzzle_piece(12, CheckLocation.SandsweptRuinsDaylightPiece35, ag, pieces.DaylightPiece),
-        ])
-        chasm_of_challenges_daylight_piece_37 = graph.add_location(NodeId.ChasmOfChallengesDaylightPiece37, [
-            puzzle_piece(8, CheckLocation.ChasmOfChallengesDaylightPiece37, ag, pieces.DaylightPiece),
-        ])
-        sandswept_ruins_daylight_piece_41 = graph.add_location(NodeId.SandsweptRuinsDaylightPiece41, [
-            puzzle_piece(11, CheckLocation.SandsweptRuinsDaylightPiece41, ag, pieces.DaylightPiece),
-        ])
-        sandswept_ruins_sunset_piece_18 = graph.add_location(NodeId.SandsweptRuinsSunsetPiece18, [
-            puzzle_piece(13, CheckLocation.SandsweptRuinsSunsetPiece18, ag, pieces.SunsetPiece),
-        ])
-        treasure_room_sunset_piece_23 = graph.add_location(NodeId.TreasureRoomSunsetPiece23, [
-            puzzle_piece(6, CheckLocation.TreasureRoomSunsetPiece23, ag, pieces.SunsetPiece),
-        ])
-        bazaar_sunset_piece_41 = graph.add_location(NodeId.BazaarSunsetPiece41, [
-            puzzle_piece(3, CheckLocation.BazaarSunsetPiece41, ag, pieces.SunsetPiece),
-        ])
-        graph.add_edge(agrabah, agrabah_duality_piece_5)
-        graph.add_edge(agrabah, agrabah_frontier_piece_3)
-        graph.add_edge(bazaar, bazaar_frontier_piece_9)
-        graph.add_edge(valley_of_stone, valley_of_stone_frontier_piece_10)
-        graph.add_edge(treasure_room, treasure_room_daylight_piece_6)
-        graph.add_edge(chasm_of_challenges, chasm_of_challenges_daylight_piece_10)
-        graph.add_edge(chasm_of_challenges, chasm_of_challenges_daylight_piece_11)
-        graph.add_edge(cave_of_wonders_entrance, cave_entrance_daylight_piece_29)
-        graph.add_edge(ruined_chamber, sandswept_ruins_daylight_piece_35)
-        graph.add_edge(chasm_of_challenges, chasm_of_challenges_daylight_piece_37)
-        graph.add_edge(ruined_chamber, sandswept_ruins_daylight_piece_41)
-        graph.add_edge(ruined_chamber, sandswept_ruins_sunset_piece_18)
-        graph.add_edge(treasure_room, treasure_room_sunset_piece_23)
-        graph.add_edge(bazaar, bazaar_sunset_piece_41)
     else:
         graph.add_edge(START_NODE, agrabah)
         graph.add_edge(agrabah, bazaar)
         graph.add_edge(bazaar, palace_walls)
-        graph.add_edge(palace_walls, ruined_chamber,RequirementEdge(battle=True))
+        graph.add_edge(palace_walls, carpet_area,RequirementEdge(battle=True))
+        graph.add_edge(carpet_area, ruined_chamber,RequirementEdge(battle=True))
         graph.add_edge(ruined_chamber, genie_jafar, RequirementEdge(battle=True))
         graph.add_edge(genie_jafar, lexaeus, RequirementEdge(battle=True))
         graph.add_edge(lexaeus, agrabah_map_popup)

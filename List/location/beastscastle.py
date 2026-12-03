@@ -32,11 +32,9 @@ class NodeId(StrEnum):
     RumblingRose = "Rumbling Rose"
     Xaldin = "Xaldin"
     DataXaldin = "Data Xaldin"
-    UndercroftAwakeningPiece4 = "Undercroft Puzzle Piece (Awakening #4)"
+    UndercroftPieces = "Undercroft Puzzle Pieces"
     BeastsRoomAwakeningPiece6 = "The Beast's Room Puzzle Piece (Awakening #6)"
-    SecretPassageAwakeningPiece7 = "Secret Passage Puzzle Piece (Awakening #7)"
-    SecretPassageAwakeningPiece9 = "Secret Passage Puzzle Piece (Awakening #9)"
-    UndercroftAwakeningPiece10 = "Undercroft Puzzle Piece (Awakening #10)"
+    SecretPassagePieces = "Secret Passage Puzzle Pieces"
     WestWingHeartPiece12 = "The West Wing Puzzle Piece (Heart #12)"
     WestHallDaylightPiece43 = "The West Hall Puzzle Piece (Daylight #43)"
     BridgeSunsetPiece28 = "Bridge Puzzle Piece (Sunset #28)"
@@ -97,14 +95,13 @@ class BCLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.WestHallPostDungeon][NodeId.WestHallPostDungeonChests] = keyblade_lambda
         self.logic[NodeId.WestWing][NodeId.WestWingChests] = keyblade_lambda
         self.logic[NodeId.BeastsRoom][NodeId.BeastsRoomChests] = keyblade_lambda
+        self.logic[NodeId.WestHall][NodeId.WestHallDaylightPiece43] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+        self.logic[NodeId.BeastsCastleCourtyard][NodeId.EntranceHallSunsetPiece37] = \
+            ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=2)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.BeastsCastleCourtyard] = ItemPlacementHelpers.bc1_check
             self.logic[NodeId.DarkThorn][NodeId.RumblingRose] = ItemPlacementHelpers.bc2_check
-
-            self.logic[NodeId.WestHall][NodeId.WestHallDaylightPiece43] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
-            self.logic[NodeId.BeastsCastleCourtyard][NodeId.EntranceHallSunsetPiece37] = \
-                ItemPlacementHelpers.need_growth_levels(aerial_dodge=1, glide=2)
         else:
             self.logic[START_NODE][NodeId.WestHall] = ItemPlacementHelpers.bc1_check
             self.logic[NodeId.Xaldin][NodeId.BeastsCastleCourtyard] = ItemPlacementHelpers.bc2_check
@@ -184,6 +181,30 @@ def make_graph(graph: LocationGraphBuilder):
     data_xaldin = graph.add_location(NodeId.DataXaldin, [
         popup(559, CheckLocation.DataXaldin, [bc, locationType.DataOrg]),
     ])
+    
+    undercroft_pieces = graph.add_location(NodeId.UndercroftPieces, [
+        puzzle_piece(18, CheckLocation.UndercroftAwakeningPiece4, bc, pieces.AwakeningPiece),
+        puzzle_piece(19, CheckLocation.UndercroftAwakeningPiece10, bc, pieces.AwakeningPiece),
+    ])
+    beasts_room_awakening_piece_6 = graph.add_location(NodeId.BeastsRoomAwakeningPiece6, [
+        puzzle_piece(15, CheckLocation.BeastsRoomAwakeningPiece6, bc, pieces.AwakeningPiece),
+    ])
+    secret_passage_pieces = graph.add_location(NodeId.SecretPassagePieces, [
+        puzzle_piece(20, CheckLocation.SecretPassageAwakeningPiece7, bc, pieces.AwakeningPiece),
+        puzzle_piece(21, CheckLocation.SecretPassageAwakeningPiece9, bc, pieces.AwakeningPiece),
+    ])
+    west_wing_heart_piece_12 = graph.add_location(NodeId.WestWingHeartPiece12, [
+        puzzle_piece(17, CheckLocation.WestWingHeartPiece12, bc, pieces.HeartPiece),
+    ])
+    west_hall_daylight_piece_43 = graph.add_location(NodeId.WestHallDaylightPiece43, [
+        puzzle_piece(16, CheckLocation.WestHallDaylightPiece43, bc, pieces.DaylightPiece),
+    ])
+    bridge_sunset_piece_28 = graph.add_location(NodeId.BridgeSunsetPiece28, [
+        puzzle_piece(22, CheckLocation.BridgeSunsetPiece28, bc, pieces.SunsetPiece),
+    ])
+    entrance_hall_sunset_piece_37 = graph.add_location(NodeId.EntranceHallSunsetPiece37, [
+        puzzle_piece(14, CheckLocation.EntranceHallSunsetPiece37, bc, pieces.SunsetPiece),
+    ])
 
     graph.register_superboss(data_xaldin)
     
@@ -196,6 +217,14 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(west_hall_post_dungeon, west_hall_post_dungeon_chests)
     graph.add_edge(west_wing, west_wing_chests)
     graph.add_edge(beasts_room, beasts_room_chests)
+
+    graph.add_edge(dungeon, undercroft_pieces)
+    graph.add_edge(beasts_room, beasts_room_awakening_piece_6)
+    graph.add_edge(secret_passage, secret_passage_pieces)
+    graph.add_edge(west_wing, west_wing_heart_piece_12)
+    graph.add_edge(west_hall, west_hall_daylight_piece_43)
+    graph.add_edge(rumbling_rose, bridge_sunset_piece_28)
+    graph.add_edge(courtyard, entrance_hall_sunset_piece_37)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, courtyard)
@@ -215,44 +244,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(xaldin, data_xaldin, RequirementEdge(battle=True))
         graph.register_first_boss(dark_thorn)
         graph.register_last_story_boss(xaldin)
-
-        # Puzzle pieces (regular graph only for now)
-        undercroft_awakening_piece_4 = graph.add_location(NodeId.UndercroftAwakeningPiece4, [
-            puzzle_piece(18, CheckLocation.UndercroftAwakeningPiece4, bc, pieces.AwakeningPiece),
-        ])
-        beasts_room_awakening_piece_6 = graph.add_location(NodeId.BeastsRoomAwakeningPiece6, [
-            puzzle_piece(15, CheckLocation.BeastsRoomAwakeningPiece6, bc, pieces.AwakeningPiece),
-        ])
-        secret_passage_awakening_piece_7 = graph.add_location(NodeId.SecretPassageAwakeningPiece7, [
-            puzzle_piece(20, CheckLocation.SecretPassageAwakeningPiece7, bc, pieces.AwakeningPiece),
-        ])
-        secret_passage_awakening_piece_9 = graph.add_location(NodeId.SecretPassageAwakeningPiece9, [
-            puzzle_piece(21, CheckLocation.SecretPassageAwakeningPiece9, bc, pieces.AwakeningPiece),
-        ])
-        undercroft_awakening_piece_10 = graph.add_location(NodeId.UndercroftAwakeningPiece10, [
-            puzzle_piece(19, CheckLocation.UndercroftAwakeningPiece10, bc, pieces.AwakeningPiece),
-        ])
-        west_wing_heart_piece_12 = graph.add_location(NodeId.WestWingHeartPiece12, [
-            puzzle_piece(17, CheckLocation.WestWingHeartPiece12, bc, pieces.HeartPiece),
-        ])
-        west_hall_daylight_piece_43 = graph.add_location(NodeId.WestHallDaylightPiece43, [
-            puzzle_piece(16, CheckLocation.WestHallDaylightPiece43, bc, pieces.DaylightPiece),
-        ])
-        bridge_sunset_piece_28 = graph.add_location(NodeId.BridgeSunsetPiece28, [
-            puzzle_piece(22, CheckLocation.BridgeSunsetPiece28, bc, pieces.SunsetPiece),
-        ])
-        entrance_hall_sunset_piece_37 = graph.add_location(NodeId.EntranceHallSunsetPiece37, [
-            puzzle_piece(14, CheckLocation.EntranceHallSunsetPiece37, bc, pieces.SunsetPiece),
-        ])
-        graph.add_edge(dungeon, undercroft_awakening_piece_4)
-        graph.add_edge(beasts_room, beasts_room_awakening_piece_6)
-        graph.add_edge(secret_passage, secret_passage_awakening_piece_7)
-        graph.add_edge(secret_passage, secret_passage_awakening_piece_9)
-        graph.add_edge(dungeon, undercroft_awakening_piece_10)
-        graph.add_edge(west_wing, west_wing_heart_piece_12)
-        graph.add_edge(west_hall, west_hall_daylight_piece_43)
-        graph.add_edge(rumbling_rose, bridge_sunset_piece_28)
-        graph.add_edge(courtyard, entrance_hall_sunset_piece_37)
     else:
         graph.add_edge(START_NODE, west_hall, RequirementEdge(battle=True))
         graph.add_edge(west_hall, west_hall_post_dungeon)

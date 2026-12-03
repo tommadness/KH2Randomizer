@@ -71,17 +71,16 @@ class HAWLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.KangasHowse][NodeId.KangasHowseChests] = keyblade_lambda
         self.logic[NodeId.SpookyCave][NodeId.SpookyCaveChests] = keyblade_lambda
         self.logic[NodeId.StarryHill][NodeId.StarryHillChests] = keyblade_lambda
+        self.logic[NodeId.PoohsHowse][NodeId.PoohBearsHouseDaylightPiece7] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+        self.logic[NodeId.StarryHill][NodeId.StarryHillDaylightPiece14] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2, glide=2)
         if not reverse_rando:
             self.logic[NodeId.PoohsHowse][NodeId.PigletsHowse] = ItemPlacementHelpers.need_torn_pages(1)
             self.logic[NodeId.PigletsHowse][NodeId.RabbitsHowse] = ItemPlacementHelpers.need_torn_pages(2)
             self.logic[NodeId.RabbitsHowse][NodeId.KangasHowse] = ItemPlacementHelpers.need_torn_pages(3)
             self.logic[NodeId.KangasHowse][NodeId.SpookyCave] = ItemPlacementHelpers.need_torn_pages(4)
             self.logic[NodeId.SpookyCave][NodeId.StarryHill] = ItemPlacementHelpers.need_torn_pages(5)
-
-            self.logic[NodeId.PoohsHowse][NodeId.PoohBearsHouseDaylightPiece7] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
-            self.logic[NodeId.StarryHill][NodeId.StarryHillDaylightPiece14] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2, glide=2)
         else:
             self.logic[START_NODE][NodeId.StarryHill] = keyblade_lambda # need to do this because pages can lock themselves in Reverse Rando
             self.logic[NodeId.StarryHill][NodeId.SpookyCave] = ItemPlacementHelpers.need_torn_pages(1)
@@ -144,6 +143,25 @@ def make_graph(graph: LocationGraphBuilder):
         popup(539, CheckLocation.StarryHillOrichalcumPlus, haw),
     ])
 
+    pooh_bears_house_daylight_piece_7 = graph.add_location(NodeId.PoohBearsHouseDaylightPiece7, [
+        puzzle_piece(124, CheckLocation.PoohBearsHouseDaylightPiece7, haw, pieces.DaylightPiece),
+    ])
+    kangas_house_daylight_piece_13 = graph.add_location(NodeId.KangasHouseDaylightPiece13, [
+        puzzle_piece(127, CheckLocation.KangasHouseDaylightPiece13, haw, pieces.DaylightPiece),
+    ])
+    starry_hill_daylight_piece_14 = graph.add_location(NodeId.StarryHillDaylightPiece14, [
+        puzzle_piece(123, CheckLocation.StarryHillDaylightPiece14, haw, pieces.DaylightPiece),
+    ])
+    rabbits_house_daylight_piece_19 = graph.add_location(NodeId.RabbitsHouseDaylightPiece19, [
+        puzzle_piece(125, CheckLocation.RabbitsHouseDaylightPiece19, haw, pieces.DaylightPiece),
+    ])
+    spooky_cave_daylight_piece_20 = graph.add_location(NodeId.SpookyCaveDaylightPiece20, [
+        puzzle_piece(128, CheckLocation.SpookyCaveDaylightPiece20, haw, pieces.DaylightPiece),
+    ])
+    piglets_house_daylight_piece_26 = graph.add_location(NodeId.PigletsHouseDaylightPiece26, [
+        puzzle_piece(126, CheckLocation.PigletsHouseDaylightPiece26, haw, pieces.DaylightPiece),
+    ])
+
     graph.add_edge(poohs_howse, poohs_howse_chests)
     graph.add_edge(piglets_howse, piglets_howse_chests)
     graph.add_edge(rabbits_howse, rabbits_howse_chests)
@@ -152,6 +170,13 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(starry_hill, starry_hill_chests)
     graph.add_edge(starry_hill, starry_hill_popups)
 
+    graph.add_edge(poohs_howse, pooh_bears_house_daylight_piece_7)
+    graph.add_edge(kangas_howse, kangas_house_daylight_piece_13)
+    graph.add_edge(starry_hill, starry_hill_daylight_piece_14)
+    graph.add_edge(rabbits_howse, rabbits_house_daylight_piece_19)
+    graph.add_edge(spooky_cave, spooky_cave_daylight_piece_20)
+    graph.add_edge(piglets_howse, piglets_house_daylight_piece_26)
+
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, poohs_howse)
         graph.add_edge(poohs_howse, piglets_howse)
@@ -159,32 +184,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(rabbits_howse, kangas_howse)
         graph.add_edge(kangas_howse, spooky_cave)
         graph.add_edge(spooky_cave, starry_hill)
-
-        # Puzzle pieces (regular graph only for now)
-        pooh_bears_house_daylight_piece_7 = graph.add_location(NodeId.PoohBearsHouseDaylightPiece7, [
-            puzzle_piece(124, CheckLocation.PoohBearsHouseDaylightPiece7, haw, pieces.DaylightPiece),
-        ])
-        kangas_house_daylight_piece_13 = graph.add_location(NodeId.KangasHouseDaylightPiece13, [
-            puzzle_piece(127, CheckLocation.KangasHouseDaylightPiece13, haw, pieces.DaylightPiece),
-        ])
-        starry_hill_daylight_piece_14 = graph.add_location(NodeId.StarryHillDaylightPiece14, [
-            puzzle_piece(123, CheckLocation.StarryHillDaylightPiece14, haw, pieces.DaylightPiece),
-        ])
-        rabbits_house_daylight_piece_19 = graph.add_location(NodeId.RabbitsHouseDaylightPiece19, [
-            puzzle_piece(125, CheckLocation.RabbitsHouseDaylightPiece19, haw, pieces.DaylightPiece),
-        ])
-        spooky_cave_daylight_piece_20 = graph.add_location(NodeId.SpookyCaveDaylightPiece20, [
-            puzzle_piece(128, CheckLocation.SpookyCaveDaylightPiece20, haw, pieces.DaylightPiece),
-        ])
-        piglets_house_daylight_piece_26 = graph.add_location(NodeId.PigletsHouseDaylightPiece26, [
-            puzzle_piece(126, CheckLocation.PigletsHouseDaylightPiece26, haw, pieces.DaylightPiece),
-        ])
-        graph.add_edge(poohs_howse, pooh_bears_house_daylight_piece_7)
-        graph.add_edge(kangas_howse, kangas_house_daylight_piece_13)
-        graph.add_edge(starry_hill, starry_hill_daylight_piece_14)
-        graph.add_edge(rabbits_howse, rabbits_house_daylight_piece_19)
-        graph.add_edge(spooky_cave, spooky_cave_daylight_piece_20)
-        graph.add_edge(piglets_howse, piglets_house_daylight_piece_26)
     else:
         graph.add_edge(START_NODE, starry_hill)
         graph.add_edge(starry_hill, spooky_cave)

@@ -67,14 +67,11 @@ class NodeId(StrEnum):
     CorDepthsSunsetPiece6 = "Cavern of Remembrance: Depths Puzzle Piece (Sunset #6)"
     CorDepthsSunsetPiece9 = "Cavern of Remembrance: Depths Puzzle Piece (Sunset #9)"
     BaileySunsetPiece12 = "Bailey Puzzle Piece (Sunset #12)"
-    CorMiningAreaSunsetPiece14 = "Cavern of Remembrance: Mining Area Puzzle Piece (Sunset #14)"
+    CorMiningAreaPieces14And27 = "Cavern of Remembrance: Mining Area Puzzle Pieces (Sunset #14, #27)"
     CorMiningAreaSunsetPiece16 = "Cavern of Remembrance: Mining Area Puzzle Piece (Sunset #16)"
     CorMiningAreaSunsetPiece19 = "Cavern of Remembrance: Mining Area Puzzle Piece (Sunset #19)"
-    CorMiningAreaSunsetPiece27 = "Cavern of Remembrance: Mining Area Puzzle Piece (Sunset #27)"
     CorMineshaftSunsetPiece30 = "Cavern of Remembrance: Mineshaft Puzzle Piece (Sunset #30)"
-    CorMineshaftSunsetPiece32 = "Cavern of Remembrance: Mineshaft Puzzle Piece (Sunset #32)"
-    CorMineshaftSunsetPiece36 = "Cavern of Remembrance: Mineshaft Puzzle Piece (Sunset #36)"
-    CorMineshaftSunsetPiece40 = "Cavern of Remembrance: Mineshaft Puzzle Piece (Sunset #40)"
+    CorMineshaftPostFight2Pieces = "Cavern of Remembrance: Mineshaft Puzzle Pieces (Sunset #32, #36, #40)"
     CorridorsSunsetPiece47 = "Corridors Puzzle Piece (Sunset #47)"
     AnsemsStudySunsetPiece48 = "Ansem's Study Puzzle Piece (Sunset #48)"
 
@@ -191,51 +188,44 @@ class HBLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.CorEngineChamber][NodeId.CorEngineChamberChests] = cor_keyblade_lambda
         self.logic[NodeId.CorMineshaftPostFight2][NodeId.CorMineshaftPostFight2Chests] = cor_keyblade_lambda
         self.logic[NodeId.CorMineshaftLastChest][NodeId.CorMineshaftLastChestChests] = cor_keyblade_lambda
+        hj1_ad1 = ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1)
+        qr2 = ItemPlacementHelpers.need_growth_levels(quick_run=2)
+        gl3 = ItemPlacementHelpers.need_growth_levels(glide=3)
+        hj2_ad2 = ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2)
+        hj1_ad1_gl1 = ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=1)
+        hj1_qr1_ad2 = ItemPlacementHelpers.need_growth_levels(high_jump=1, quick_run=1, aerial_dodge=2)
+        self.logic[NodeId.Bailey][NodeId.MarketplaceHeartPiece6] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2)
+        self.logic[NodeId.Postern][NodeId.PosternFrontierPiece4] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
+        self.logic[NodeId.CorMineshaftPreFight2][NodeId.CorMineshaftSunsetPiece1] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=3, glide=3)
+        self.logic[NodeId.Borough][NodeId.BoroughSunsetPiece4] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=1)
+        self.logic[NodeId.CorDepths][NodeId.CorDepthsSunsetPiece6] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1)
+        self.logic[NodeId.CorDepthsPostFight1][NodeId.CorDepthsSunsetPiece9] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1)
+        self.logic[NodeId.AnsemsStudy][NodeId.BaileySunsetPiece12] = \
+            ItemPlacementHelpers.need_growth_levels(aerial_dodge=3, glide=3)
+        self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaPieces14And27] = \
+            lambda inv: hj1_ad1(inv) and (qr2(inv) or gl3(inv))
+        self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece16] = \
+            lambda inv: hj2_ad2(inv) and (qr2(inv) or gl3(inv))
+        self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece19] = \
+            lambda inv: hj1_ad1_gl1(inv) and (qr2(inv) or gl3(inv))
+        self.logic[NodeId.CorMineshaftPreFigh1][NodeId.CorMineshaftSunsetPiece30] = \
+            lambda inv: hj1_qr1_ad2(inv) and (qr2(inv) or gl3(inv))
+        self.logic[NodeId.CorMineshaftPostFight2][NodeId.CorMineshaftPostFight2Pieces] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=3)
+        self.logic[NodeId.Corridors][NodeId.CorridorsSunsetPiece47] = \
+            ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.MarketplaceMapPopup] = ItemPlacementHelpers.hb1_check
             self.logic[NodeId.BaseballCharmPopup][NodeId.Postern] = ItemPlacementHelpers.hb2_check
             self.logic[NodeId.DoorToDarknessPopup][NodeId.CorDepths] = ItemPlacementHelpers.need_growths
             self.logic[NodeId.ThousandHeartless][NodeId.Mushroom13] = ItemPlacementHelpers.need_proof_peace
             self.logic[NodeId.ThousandHeartless][NodeId.DataDemyx] = ItemPlacementHelpers.need_forms
-
-            hj1_ad1 = ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1)
-            qr2 = ItemPlacementHelpers.need_growth_levels(quick_run=2)
-            gl3 = ItemPlacementHelpers.need_growth_levels(glide=3)
-            hj2_ad2 = ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=2)
-            hj1_ad1_gl1 = ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=1)
-            hj1_qr1_ad2 = ItemPlacementHelpers.need_growth_levels(high_jump=1, quick_run=1, aerial_dodge=2)
-            self.logic[NodeId.Bailey][NodeId.MarketplaceHeartPiece6] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2)
-            self.logic[NodeId.Postern][NodeId.PosternFrontierPiece4] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
-            self.logic[NodeId.CorMineshaftPreFight2][NodeId.CorMineshaftSunsetPiece1] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=3, glide=3)
-            self.logic[NodeId.Borough][NodeId.BoroughSunsetPiece4] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=3, aerial_dodge=1)
-            self.logic[NodeId.CorDepths][NodeId.CorDepthsSunsetPiece6] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1)
-            self.logic[NodeId.CorDepthsPostFight1][NodeId.CorDepthsSunsetPiece9] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1)
-            self.logic[NodeId.AnsemsStudy][NodeId.BaileySunsetPiece12] = \
-                ItemPlacementHelpers.need_growth_levels(aerial_dodge=3, glide=3)
-            self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece14] = \
-                lambda inv: hj1_ad1(inv) and (qr2(inv) or gl3(inv))
-            self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece16] = \
-                lambda inv: hj2_ad2(inv) and (qr2(inv) or gl3(inv))
-            self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece19] = \
-                lambda inv: hj1_ad1_gl1(inv) and (qr2(inv) or gl3(inv))
-            self.logic[NodeId.CorMiningArea][NodeId.CorMiningAreaSunsetPiece27] = \
-                lambda inv: hj1_ad1(inv) and (qr2(inv) or gl3(inv))
-            self.logic[NodeId.CorMineshaftPreFigh1][NodeId.CorMineshaftSunsetPiece30] = \
-                lambda inv: hj1_qr1_ad2(inv) and (qr2(inv) or gl3(inv))
-            self.logic[NodeId.CorMineshaftPostFight2][NodeId.CorMineshaftSunsetPiece32] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=3)
-            self.logic[NodeId.CorMineshaftPostFight2][NodeId.CorMineshaftSunsetPiece36] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=3)
-            self.logic[NodeId.CorMineshaftPostFight2][NodeId.CorMineshaftSunsetPiece40] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=1, aerial_dodge=1, glide=3)
-            self.logic[NodeId.Corridors][NodeId.CorridorsSunsetPiece47] = \
-                ItemPlacementHelpers.need_growth_levels(high_jump=2, aerial_dodge=1)
         else:
             self.logic[START_NODE][NodeId.Borough] = ItemPlacementHelpers.hb1_check
             self.logic[NodeId.ThousandHeartless][NodeId.CorDepths] = lambda inv : ItemPlacementHelpers.hb2_check(inv) and ItemPlacementHelpers.need_growths(inv)
@@ -391,6 +381,70 @@ def make_graph(graph: LocationGraphBuilder):
         stat_bonus(72, CheckLocation.TransportToRemembrance, [hb, locationType.TTR]),
     ])
 
+    merlins_house_awakening_piece_1 = graph.add_location(NodeId.MerlinsHouseAwakeningPiece1, [
+        puzzle_piece(66, CheckLocation.MerlinsHouseAwakeningPiece1, hb, pieces.AwakeningPiece),
+    ])
+    marketplace_awakening_piece_2 = graph.add_location(NodeId.MarketplaceAwakeningPiece2, [
+        puzzle_piece(63, CheckLocation.MarketplaceAwakeningPiece2, hb, pieces.AwakeningPiece),
+    ])
+    borough_awakening_piece_3 = graph.add_location(NodeId.BoroughAwakeningPiece3, [
+        puzzle_piece(60, CheckLocation.BoroughAwakeningPiece3, hb, pieces.AwakeningPiece),
+    ])
+    marketplace_heart_piece_6 = graph.add_location(NodeId.MarketplaceHeartPiece6, [
+        puzzle_piece(62, CheckLocation.MarketplaceHeartPiece6, hb, pieces.HeartPiece),
+    ])
+    bailey_duality_piece_7 = graph.add_location(NodeId.BaileyDualityPiece7, [
+        puzzle_piece(59, CheckLocation.BaileyDualityPiece7, hb, pieces.DualityPiece),
+    ])
+    postern_frontier_piece_4 = graph.add_location(NodeId.PosternFrontierPiece4, [
+        puzzle_piece(58, CheckLocation.PosternFrontierPiece4, hb, pieces.FrontierPiece),
+    ])
+    postern_daylight_piece_5 = graph.add_location(NodeId.PosternDaylightPiece5, [
+        puzzle_piece(57, CheckLocation.PosternDaylightPiece5, hb, pieces.DaylightPiece),
+    ])
+    heartless_manufactory_daylight_piece_24 = graph.add_location(NodeId.HeartlessManufactoryDaylightPiece24, [
+        puzzle_piece(65, CheckLocation.HeartlessManufactoryDaylightPiece24, hb, pieces.DaylightPiece),
+    ])
+    cor_mineshaft_sunset_piece_1 = graph.add_location(NodeId.CorMineshaftSunsetPiece1, [
+        puzzle_piece(76, CheckLocation.CorMineshaftSunsetPiece1, [hb, cor], pieces.SunsetPiece),
+    ])
+    borough_sunset_piece_4 = graph.add_location(NodeId.BoroughSunsetPiece4, [
+        puzzle_piece(61, CheckLocation.BoroughSunsetPiece4, hb, pieces.SunsetPiece),
+    ])
+    cor_depths_sunset_piece_6 = graph.add_location(NodeId.CorDepthsSunsetPiece6, [
+        puzzle_piece(69, CheckLocation.CorDepthsSunsetPiece6, [hb, cor], pieces.SunsetPiece),
+    ])
+    cor_depths_sunset_piece_9 = graph.add_location(NodeId.CorDepthsSunsetPiece9, [
+        puzzle_piece(70, CheckLocation.CorDepthsSunsetPiece9, [hb, cor], pieces.SunsetPiece),
+    ])
+    bailey_sunset_piece_12 = graph.add_location(NodeId.BaileySunsetPiece12, [
+        puzzle_piece(68, CheckLocation.BaileySunsetPiece12, hb, pieces.SunsetPiece),
+    ])
+    cor_mining_area_pieces_14_27 = graph.add_location(NodeId.CorMiningAreaPieces14And27, [
+        puzzle_piece(73, CheckLocation.CorMiningAreaSunsetPiece14, [hb, cor], pieces.SunsetPiece),
+        puzzle_piece(74, CheckLocation.CorMiningAreaSunsetPiece27, [hb, cor], pieces.SunsetPiece),
+    ])
+    cor_mining_area_sunset_piece_16 = graph.add_location(NodeId.CorMiningAreaSunsetPiece16, [
+        puzzle_piece(72, CheckLocation.CorMiningAreaSunsetPiece16, [hb, cor], pieces.SunsetPiece),
+    ])
+    cor_mining_area_sunset_piece_19 = graph.add_location(NodeId.CorMiningAreaSunsetPiece19, [
+        puzzle_piece(71, CheckLocation.CorMiningAreaSunsetPiece19, [hb, cor], pieces.SunsetPiece),
+    ])
+    cor_mineshaft_sunset_piece_30 = graph.add_location(NodeId.CorMineshaftSunsetPiece30, [
+        puzzle_piece(75, CheckLocation.CorMineshaftSunsetPiece30, [hb, cor], pieces.SunsetPiece),
+    ])
+    cor_mineshaft_post_fight_2_pieces = graph.add_location(NodeId.CorMineshaftPostFight2Pieces, [
+        puzzle_piece(79, CheckLocation.CorMineshaftSunsetPiece32, [hb, cor], pieces.SunsetPiece),
+        puzzle_piece(77, CheckLocation.CorMineshaftSunsetPiece36, [hb, cor], pieces.SunsetPiece),
+        puzzle_piece(78, CheckLocation.CorMineshaftSunsetPiece40, [hb, cor], pieces.SunsetPiece),
+    ])
+    corridors_sunset_piece_47 = graph.add_location(NodeId.CorridorsSunsetPiece47, [
+        puzzle_piece(64, CheckLocation.CorridorsSunsetPiece47, hb, pieces.SunsetPiece),
+    ])
+    ansems_study_sunset_piece_48 = graph.add_location(NodeId.AnsemsStudySunsetPiece48, [
+        puzzle_piece(56, CheckLocation.AnsemsStudySunsetPiece48, hb, pieces.SunsetPiece),
+    ])
+
     graph.register_superboss(data_demyx)
     
     graph.add_edge(borough, borough_chests)
@@ -411,6 +465,27 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(cor_engine_chamber, cor_engine_chamber_chests)
     graph.add_edge(cor_mineshaft_post_fight_2, cor_mineshaft_post_fight_2_chests)
     graph.add_edge(cor_mineshaft_last_chest, cor_mineshaft_last_chest_chests)
+
+    graph.add_edge(merlins_house_popup, merlins_house_awakening_piece_1)
+    graph.add_edge(marketplace_map_popup, marketplace_awakening_piece_2)
+    graph.add_edge(borough, borough_awakening_piece_3)
+    graph.add_edge(bailey, marketplace_heart_piece_6)
+    graph.add_edge(bailey, bailey_duality_piece_7)
+    graph.add_edge(postern, postern_frontier_piece_4)
+    graph.add_edge(postern, postern_daylight_piece_5)
+    graph.add_edge(heartless_manufactory, heartless_manufactory_daylight_piece_24)
+    graph.add_edge(cor_mineshaft_pre_fight_2, cor_mineshaft_sunset_piece_1)
+    graph.add_edge(borough, borough_sunset_piece_4)
+    graph.add_edge(cor_depths, cor_depths_sunset_piece_6)
+    graph.add_edge(cor_depths_post_fight_1, cor_depths_sunset_piece_9)
+    graph.add_edge(ansems_study, bailey_sunset_piece_12)
+    graph.add_edge(cor_mining_area, cor_mining_area_pieces_14_27)
+    graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_16)
+    graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_19)
+    graph.add_edge(cor_mineshaft_pre_fight_1, cor_mineshaft_sunset_piece_30)
+    graph.add_edge(cor_mineshaft_post_fight_2, cor_mineshaft_post_fight_2_pieces)
+    graph.add_edge(corridors, corridors_sunset_piece_47)
+    graph.add_edge(ukulele_charm, ansems_study_sunset_piece_48)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, marketplace_map_popup)
@@ -448,100 +523,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.register_first_boss(baseball_charm_popup)
         graph.register_last_story_boss(thousand_heartless)
         graph.register_superboss(sephiroth)
-
-        # Puzzle pieces (regular graph only for now)
-        merlins_house_awakening_piece_1 = graph.add_location(NodeId.MerlinsHouseAwakeningPiece1, [
-            puzzle_piece(66, CheckLocation.MerlinsHouseAwakeningPiece1, hb, pieces.AwakeningPiece),
-        ])
-        marketplace_awakening_piece_2 = graph.add_location(NodeId.MarketplaceAwakeningPiece2, [
-            puzzle_piece(63, CheckLocation.MarketplaceAwakeningPiece2, hb, pieces.AwakeningPiece),
-        ])
-        borough_awakening_piece_3 = graph.add_location(NodeId.BoroughAwakeningPiece3, [
-            puzzle_piece(60, CheckLocation.BoroughAwakeningPiece3, hb, pieces.AwakeningPiece),
-        ])
-        marketplace_heart_piece_6 = graph.add_location(NodeId.MarketplaceHeartPiece6, [
-            puzzle_piece(62, CheckLocation.MarketplaceHeartPiece6, hb, pieces.HeartPiece),
-        ])
-        bailey_duality_piece_7 = graph.add_location(NodeId.BaileyDualityPiece7, [
-            puzzle_piece(59, CheckLocation.BaileyDualityPiece7, hb, pieces.DualityPiece),
-        ])
-        postern_frontier_piece_4 = graph.add_location(NodeId.PosternFrontierPiece4, [
-            puzzle_piece(58, CheckLocation.PosternFrontierPiece4, hb, pieces.FrontierPiece),
-        ])
-        postern_daylight_piece_5 = graph.add_location(NodeId.PosternDaylightPiece5, [
-            puzzle_piece(57, CheckLocation.PosternDaylightPiece5, hb, pieces.DaylightPiece),
-        ])
-        heartless_manufactory_daylight_piece_24 = graph.add_location(NodeId.HeartlessManufactoryDaylightPiece24, [
-            puzzle_piece(65, CheckLocation.HeartlessManufactoryDaylightPiece24, hb, pieces.DaylightPiece),
-        ])
-        cor_mineshaft_sunset_piece_1 = graph.add_location(NodeId.CorMineshaftSunsetPiece1, [
-            puzzle_piece(76, CheckLocation.CorMineshaftSunsetPiece1, [hb, cor], pieces.SunsetPiece),
-        ])
-        borough_sunset_piece_4 = graph.add_location(NodeId.BoroughSunsetPiece4, [
-            puzzle_piece(61, CheckLocation.BoroughSunsetPiece4, hb, pieces.SunsetPiece),
-        ])
-        cor_depths_sunset_piece_6 = graph.add_location(NodeId.CorDepthsSunsetPiece6, [
-            puzzle_piece(69, CheckLocation.CorDepthsSunsetPiece6, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_depths_sunset_piece_9 = graph.add_location(NodeId.CorDepthsSunsetPiece9, [
-            puzzle_piece(70, CheckLocation.CorDepthsSunsetPiece9, [hb, cor], pieces.SunsetPiece),
-        ])
-        bailey_sunset_piece_12 = graph.add_location(NodeId.BaileySunsetPiece12, [
-            puzzle_piece(68, CheckLocation.BaileySunsetPiece12, hb, pieces.SunsetPiece),
-        ])
-        cor_mining_area_sunset_piece_14 = graph.add_location(NodeId.CorMiningAreaSunsetPiece14, [
-            puzzle_piece(73, CheckLocation.CorMiningAreaSunsetPiece14, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mining_area_sunset_piece_16 = graph.add_location(NodeId.CorMiningAreaSunsetPiece16, [
-            puzzle_piece(72, CheckLocation.CorMiningAreaSunsetPiece16, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mining_area_sunset_piece_19 = graph.add_location(NodeId.CorMiningAreaSunsetPiece19, [
-            puzzle_piece(71, CheckLocation.CorMiningAreaSunsetPiece19, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mining_area_sunset_piece_27 = graph.add_location(NodeId.CorMiningAreaSunsetPiece27, [
-            puzzle_piece(74, CheckLocation.CorMiningAreaSunsetPiece27, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mineshaft_sunset_piece_30 = graph.add_location(NodeId.CorMineshaftSunsetPiece30, [
-            puzzle_piece(75, CheckLocation.CorMineshaftSunsetPiece30, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mineshaft_sunset_piece_32 = graph.add_location(NodeId.CorMineshaftSunsetPiece32, [
-            puzzle_piece(79, CheckLocation.CorMineshaftSunsetPiece32, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mineshaft_sunset_piece_36 = graph.add_location(NodeId.CorMineshaftSunsetPiece36, [
-            puzzle_piece(77, CheckLocation.CorMineshaftSunsetPiece36, [hb, cor], pieces.SunsetPiece),
-        ])
-        cor_mineshaft_sunset_piece_40 = graph.add_location(NodeId.CorMineshaftSunsetPiece40, [
-            puzzle_piece(78, CheckLocation.CorMineshaftSunsetPiece40, [hb, cor], pieces.SunsetPiece),
-        ])
-        corridors_sunset_piece_47 = graph.add_location(NodeId.CorridorsSunsetPiece47, [
-            puzzle_piece(64, CheckLocation.CorridorsSunsetPiece47, hb, pieces.SunsetPiece),
-        ])
-        ansems_study_sunset_piece_48 = graph.add_location(NodeId.AnsemsStudySunsetPiece48, [
-            puzzle_piece(56, CheckLocation.AnsemsStudySunsetPiece48, hb, pieces.SunsetPiece),
-        ])
-        graph.add_edge(merlins_house_popup, merlins_house_awakening_piece_1)
-        graph.add_edge(marketplace_map_popup, marketplace_awakening_piece_2)
-        graph.add_edge(borough, borough_awakening_piece_3)
-        graph.add_edge(bailey, marketplace_heart_piece_6)
-        graph.add_edge(bailey, bailey_duality_piece_7)
-        graph.add_edge(postern, postern_frontier_piece_4)
-        graph.add_edge(postern, postern_daylight_piece_5)
-        graph.add_edge(heartless_manufactory, heartless_manufactory_daylight_piece_24)
-        graph.add_edge(cor_mineshaft_pre_fight_2, cor_mineshaft_sunset_piece_1)
-        graph.add_edge(borough, borough_sunset_piece_4)
-        graph.add_edge(cor_depths, cor_depths_sunset_piece_6)
-        graph.add_edge(cor_depths_post_fight_1, cor_depths_sunset_piece_9)
-        graph.add_edge(ansems_study, bailey_sunset_piece_12)
-        graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_14)
-        graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_16)
-        graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_19)
-        graph.add_edge(cor_mining_area, cor_mining_area_sunset_piece_27)
-        graph.add_edge(cor_mineshaft_pre_fight_1, cor_mineshaft_sunset_piece_30)
-        graph.add_edge(cor_mineshaft_post_fight_2, cor_mineshaft_sunset_piece_32)
-        graph.add_edge(cor_mineshaft_post_fight_2, cor_mineshaft_sunset_piece_36)
-        graph.add_edge(cor_mineshaft_post_fight_2, cor_mineshaft_sunset_piece_40)
-        graph.add_edge(corridors, corridors_sunset_piece_47)
-        graph.add_edge(ukulele_charm, ansems_study_sunset_piece_48)
     else:
         graph.add_edge(START_NODE, borough)
         graph.add_edge(borough, postern)

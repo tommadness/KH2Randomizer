@@ -314,8 +314,6 @@ class RandomizerSettings:
             SoftlockPreventionOption.REVERSE,
             SoftlockPreventionOption.BOTH,
         ]
-        if self.reverse_rando and ui_settings.get(settingkey.PUZZLE_PIECE_RANDO):
-            raise SettingsException("Puzzle piece randomization doesn't support reverse rando yet")
 
         self.level_stat_pool = SeedModifier.level_up_stat_pool_weighted(
             str_rate=ui_settings.get(settingkey.SORA_STR_RATE),

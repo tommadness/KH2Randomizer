@@ -28,71 +28,16 @@ class PuzzleLogicGraph(DefaultLogicGraph):
     def __init__(self,reverse_rando,keyblades_unlock_chests):
         DefaultLogicGraph.__init__(self,NodeId)
 
-        if not reverse_rando:
-            # Each piece location has the logic for reaching it, so a reward only needs all of its puzzle's pieces
-            for node_id, token in [
-                (NodeId.AwakeningPuzzle, pieces.AwakeningPiece),
-                (NodeId.HeartPuzzle, pieces.HeartPiece),
-                (NodeId.DualityPuzzle, pieces.DualityPiece),
-                (NodeId.FrontierPuzzle, pieces.FrontierPiece),
-                (NodeId.DaylightPuzzle, pieces.DaylightPiece),
-                (NodeId.SunsetPuzzle, pieces.SunsetPiece),
-            ]:
-                self.logic[START_NODE][node_id] = ItemPlacementHelpers.need_all_puzzle_pieces(token)
-        else:
-            def awakening_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.bc2_check(inv)
-                    and ItemPlacementHelpers.tt3_check(inv)
-                )
-
-            def heart_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.oc2_check(inv)
-                    and ItemPlacementHelpers.pr2_check(inv)
-                )
-
-            def duality_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.pr2_check(inv)
-                    and ItemPlacementHelpers.oc2_check(inv)
-                )
-
-            def frontier_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.pr2_check(inv)
-                    and ItemPlacementHelpers.ag2_check(inv)
-                    and ItemPlacementHelpers.need_fire_blizzard_thunder(inv)
-                )
-
-            def daylight_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.need_torn_pages(5)(inv)
-                    and ItemPlacementHelpers.pl2_check(inv)
-                    and ItemPlacementHelpers.ag2_check(inv)
-                    and ItemPlacementHelpers.need_fire_blizzard_thunder(inv)
-                    and ItemPlacementHelpers.hb2_check(inv)
-                )
-
-            def sunset_checker(inv: list[int]) -> bool:
-                return (
-                    ItemPlacementHelpers.need_growths(inv)
-                    and ItemPlacementHelpers.hb2_check(inv)
-                    and ItemPlacementHelpers.tt3_check(inv)
-                    and ItemPlacementHelpers.ag2_check(inv)
-                    and ItemPlacementHelpers.need_fire_blizzard_thunder(inv)
-                )
-            self.logic[START_NODE][NodeId.AwakeningPuzzle] = awakening_checker
-            self.logic[START_NODE][NodeId.HeartPuzzle] = heart_checker
-            self.logic[START_NODE][NodeId.DualityPuzzle] = duality_checker
-            self.logic[START_NODE][NodeId.FrontierPuzzle] = frontier_checker
-            self.logic[START_NODE][NodeId.DaylightPuzzle] = daylight_checker
-            self.logic[START_NODE][NodeId.SunsetPuzzle] = sunset_checker
+        # Each piece location has the logic for reaching it, so a reward only needs all of its puzzle's pieces
+        for node_id, token in [
+            (NodeId.AwakeningPuzzle, pieces.AwakeningPiece),
+            (NodeId.HeartPuzzle, pieces.HeartPiece),
+            (NodeId.DualityPuzzle, pieces.DualityPiece),
+            (NodeId.FrontierPuzzle, pieces.FrontierPiece),
+            (NodeId.DaylightPuzzle, pieces.DaylightPiece),
+            (NodeId.SunsetPuzzle, pieces.SunsetPiece),
+        ]:
+            self.logic[START_NODE][node_id] = ItemPlacementHelpers.need_all_puzzle_pieces(token)
 
 
 def puzzle_reward(

@@ -12,8 +12,7 @@ class NodeId(StrEnum):
     Ursula = "Ursula"
     NewDayIsDawning = "New Day is Dawning"
     UnderseaCourtyardDualityPiece1 = "Undersea Courtyard Puzzle Piece (Duality #1)"
-    TritonsThroneFrontierPiece11 = "Triton's Throne Puzzle Piece (Frontier #11)"
-    TritonsThroneFrontierPiece12 = "Triton's Throne Puzzle Piece (Frontier #12)"
+    TritonsThronePieces = "Triton's Throne Puzzle Pieces"
 
 
 class CheckLocation(StrEnum):
@@ -45,6 +44,10 @@ def make_graph(graph: LocationGraphBuilder):
     tutorial = graph.add_location(NodeId.AtlanticaTutorial, [
         popup(367, CheckLocation.UnderseaKingdomMap, at),
     ])
+    tritons_throne_pieces = graph.add_location(NodeId.TritonsThronePieces, [
+        puzzle_piece(99, CheckLocation.TritonsThroneFrontierPiece11, at, pieces.FrontierPiece),
+        puzzle_piece(100, CheckLocation.TritonsThroneFrontierPiece12, at, pieces.FrontierPiece),
+    ])
     ursula = graph.add_location(NodeId.Ursula, [
         popup(287, CheckLocation.MysteriousAbyss, at, vanilla=keyblade.MysteriousAbyss),
     ])
@@ -53,25 +56,19 @@ def make_graph(graph: LocationGraphBuilder):
         popup(538, CheckLocation.MusicalOrichalcumPlus, at),
     ])
 
+    undersea_courtyard_duality_piece_1 = graph.add_location(NodeId.UnderseaCourtyardDualityPiece1, [
+        puzzle_piece(101, CheckLocation.UnderseaCourtyardDualityPiece1, at, pieces.DualityPiece),
+    ])
+
+    graph.add_edge(tutorial, undersea_courtyard_duality_piece_1)
+
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, tutorial)
-        graph.add_edge(tutorial, ursula, RequirementEdge())
+        graph.add_edge(tutorial, tritons_throne_pieces, RequirementEdge())
+        graph.add_edge(tritons_throne_pieces, ursula, RequirementEdge())
         graph.add_edge(ursula, new_day_is_dawning, RequirementEdge())
-
-        # Puzzle pieces (regular graph only for now)
-        undersea_courtyard_duality_piece_1 = graph.add_location(NodeId.UnderseaCourtyardDualityPiece1, [
-            puzzle_piece(101, CheckLocation.UnderseaCourtyardDualityPiece1, at, pieces.DualityPiece),
-        ])
-        tritons_throne_frontier_piece_11 = graph.add_location(NodeId.TritonsThroneFrontierPiece11, [
-            puzzle_piece(99, CheckLocation.TritonsThroneFrontierPiece11, at, pieces.FrontierPiece),
-        ])
-        tritons_throne_frontier_piece_12 = graph.add_location(NodeId.TritonsThroneFrontierPiece12, [
-            puzzle_piece(100, CheckLocation.TritonsThroneFrontierPiece12, at, pieces.FrontierPiece),
-        ])
-        graph.add_edge(tutorial, undersea_courtyard_duality_piece_1)
-        graph.add_edge(ursula, tritons_throne_frontier_piece_11)
-        graph.add_edge(ursula, tritons_throne_frontier_piece_12)
     else:
+        graph.add_edge(START_NODE, tritons_throne_pieces)
         graph.add_edge(START_NODE, new_day_is_dawning)
         graph.add_edge(new_day_is_dawning, ursula, RequirementEdge())
         graph.add_edge(ursula, tutorial, RequirementEdge())

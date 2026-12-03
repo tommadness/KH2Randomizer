@@ -28,15 +28,12 @@ class NodeId(StrEnum):
     Hyenas2Bonus = "Hyenas 2 Bonus"
     Groundshaker = "Groundshaker"
     DataSaix = "Data Saix"
-    WastelandsDaylightPiece1 = "Wastelands Puzzle Piece (Daylight #1)"
-    WildebeestValleyDaylightPiece2 = "Wildebeest Valley Puzzle Piece (Daylight #2)"
-    WastelandsDaylightPiece3 = "Wastelands Puzzle Piece (Daylight #3)"
+    WastelandsPieces = "Wastelands Puzzle Pieces"
+    WildebeestValleyPieces = "Wildebeest Valley Puzzle Pieces"
     OasisDaylightPiece4 = "Oasis Puzzle Piece (Daylight #4)"
     KingsDenDaylightPiece18 = "The King's Den Puzzle Piece (Daylight #18)"
-    ElephantGraveyardDaylightPiece30 = "Elephant Graveyard Puzzle Piece (Daylight #30)"
-    ElephantGraveyardDaylightPiece42 = "Elephant Graveyard Puzzle Piece (Daylight #42)"
+    ElephantGraveyardPieces = "Elephant Graveyard Puzzle Pieces"
     JungleDaylightPiece47 = "Jungle Puzzle Piece (Daylight #47)"
-    WildebeestValleyDaylightPiece48 = "Wildebeest Valley Puzzle Piece (Daylight #48)"
     PrideRockSunsetPiece29 = "Pride Rock Puzzle Piece (Sunset #29)"
 
 
@@ -175,6 +172,31 @@ def make_graph(graph: LocationGraphBuilder):
         popup(556, CheckLocation.DataSaix, [pl, locationType.DataOrg]),
     ])
 
+    wastelands_pieces = graph.add_location(NodeId.WastelandsPieces, [
+        puzzle_piece(95, CheckLocation.WastelandsDaylightPiece1, pl, pieces.DaylightPiece),
+        puzzle_piece(96, CheckLocation.WastelandsDaylightPiece3, pl, pieces.DaylightPiece),
+    ])
+    wildebeest_valley_pieces = graph.add_location(NodeId.WildebeestValleyPieces, [
+        puzzle_piece(91, CheckLocation.WildebeestValleyDaylightPiece2, pl, pieces.DaylightPiece),
+        puzzle_piece(92, CheckLocation.WildebeestValleyDaylightPiece48, pl, pieces.DaylightPiece),
+    ])
+    oasis_daylight_piece_4 = graph.add_location(NodeId.OasisDaylightPiece4, [
+        puzzle_piece(98, CheckLocation.OasisDaylightPiece4, pl, pieces.DaylightPiece),
+    ])
+    kings_den_daylight_piece_18 = graph.add_location(NodeId.KingsDenDaylightPiece18, [
+        puzzle_piece(90, CheckLocation.KingsDenDaylightPiece18, pl, pieces.DaylightPiece),
+    ])
+    elephant_graveyard_pieces = graph.add_location(NodeId.ElephantGraveyardPieces, [
+        puzzle_piece(93, CheckLocation.ElephantGraveyardDaylightPiece30, pl, pieces.DaylightPiece),
+        puzzle_piece(94, CheckLocation.ElephantGraveyardDaylightPiece42, pl, pieces.DaylightPiece),
+    ])
+    jungle_daylight_piece_47 = graph.add_location(NodeId.JungleDaylightPiece47, [
+        puzzle_piece(97, CheckLocation.JungleDaylightPiece47, pl, pieces.DaylightPiece),
+    ])
+    pride_rock_sunset_piece_29 = graph.add_location(NodeId.PrideRockSunsetPiece29, [
+        puzzle_piece(89, CheckLocation.PrideRockSunsetPiece29, pl, pieces.SunsetPiece),
+    ])
+
     graph.register_superboss(data_saix)
     
     graph.add_edge(gorge, gorge_chests)
@@ -184,6 +206,14 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(wastelands, wastelands_chests)
     graph.add_edge(jungle, jungle_chests)
     graph.add_edge(oasis, oasis_chests)
+
+    graph.add_edge(wastelands, wastelands_pieces)
+    graph.add_edge(wildebeest_valley, wildebeest_valley_pieces)
+    graph.add_edge(oasis, oasis_daylight_piece_4)
+    graph.add_edge(pride_rock, kings_den_daylight_piece_18)
+    graph.add_edge(elephant_graveyard, elephant_graveyard_pieces)
+    graph.add_edge(jungle, jungle_daylight_piece_47)
+    graph.add_edge(pride_rock, pride_rock_sunset_piece_29)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, gorge)
@@ -201,48 +231,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.add_edge(groundshaker, data_saix, RequirementEdge(battle=True))
         graph.register_first_boss(scar)
         graph.register_last_story_boss(groundshaker)
-
-        # Puzzle pieces (regular graph only for now)
-        wastelands_daylight_piece_1 = graph.add_location(NodeId.WastelandsDaylightPiece1, [
-            puzzle_piece(95, CheckLocation.WastelandsDaylightPiece1, pl, pieces.DaylightPiece),
-        ])
-        wildebeest_valley_daylight_piece_2 = graph.add_location(NodeId.WildebeestValleyDaylightPiece2, [
-            puzzle_piece(91, CheckLocation.WildebeestValleyDaylightPiece2, pl, pieces.DaylightPiece),
-        ])
-        wastelands_daylight_piece_3 = graph.add_location(NodeId.WastelandsDaylightPiece3, [
-            puzzle_piece(96, CheckLocation.WastelandsDaylightPiece3, pl, pieces.DaylightPiece),
-        ])
-        oasis_daylight_piece_4 = graph.add_location(NodeId.OasisDaylightPiece4, [
-            puzzle_piece(98, CheckLocation.OasisDaylightPiece4, pl, pieces.DaylightPiece),
-        ])
-        kings_den_daylight_piece_18 = graph.add_location(NodeId.KingsDenDaylightPiece18, [
-            puzzle_piece(90, CheckLocation.KingsDenDaylightPiece18, pl, pieces.DaylightPiece),
-        ])
-        elephant_graveyard_daylight_piece_30 = graph.add_location(NodeId.ElephantGraveyardDaylightPiece30, [
-            puzzle_piece(93, CheckLocation.ElephantGraveyardDaylightPiece30, pl, pieces.DaylightPiece),
-        ])
-        elephant_graveyard_daylight_piece_42 = graph.add_location(NodeId.ElephantGraveyardDaylightPiece42, [
-            puzzle_piece(94, CheckLocation.ElephantGraveyardDaylightPiece42, pl, pieces.DaylightPiece),
-        ])
-        jungle_daylight_piece_47 = graph.add_location(NodeId.JungleDaylightPiece47, [
-            puzzle_piece(97, CheckLocation.JungleDaylightPiece47, pl, pieces.DaylightPiece),
-        ])
-        wildebeest_valley_daylight_piece_48 = graph.add_location(NodeId.WildebeestValleyDaylightPiece48, [
-            puzzle_piece(92, CheckLocation.WildebeestValleyDaylightPiece48, pl, pieces.DaylightPiece),
-        ])
-        pride_rock_sunset_piece_29 = graph.add_location(NodeId.PrideRockSunsetPiece29, [
-            puzzle_piece(89, CheckLocation.PrideRockSunsetPiece29, pl, pieces.SunsetPiece),
-        ])
-        graph.add_edge(wastelands, wastelands_daylight_piece_1)
-        graph.add_edge(wildebeest_valley, wildebeest_valley_daylight_piece_2)
-        graph.add_edge(wastelands, wastelands_daylight_piece_3)
-        graph.add_edge(oasis, oasis_daylight_piece_4)
-        graph.add_edge(pride_rock, kings_den_daylight_piece_18)
-        graph.add_edge(elephant_graveyard, elephant_graveyard_daylight_piece_30)
-        graph.add_edge(elephant_graveyard, elephant_graveyard_daylight_piece_42)
-        graph.add_edge(jungle, jungle_daylight_piece_47)
-        graph.add_edge(wildebeest_valley, wildebeest_valley_daylight_piece_48)
-        graph.add_edge(pride_rock, pride_rock_sunset_piece_29)
     else:
         graph.add_edge(START_NODE, pride_rock)
         graph.add_edge(pride_rock, elephant_graveyard)

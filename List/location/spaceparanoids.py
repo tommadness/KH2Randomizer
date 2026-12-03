@@ -68,11 +68,10 @@ class SPLogicGraph(DefaultLogicGraph):
         self.logic[NodeId.Hallway][NodeId.HallwayChests] = keyblade_lambda
         self.logic[NodeId.CommunicationsRoom][NodeId.CommunicationsRoomChests] = keyblade_lambda
         self.logic[NodeId.CentralComputerCore][NodeId.CentralComputerCoreChests] = keyblade_lambda
+        self.logic[NodeId.Canyon][NodeId.CanyonSunsetPiece44] = ItemPlacementHelpers.need_growth_levels(glide=3)
         if not reverse_rando:
             self.logic[START_NODE][NodeId.PitCell] = ItemPlacementHelpers.sp1_check
             self.logic[NodeId.PhotonDebugger][NodeId.SolarSailerBonus] = ItemPlacementHelpers.sp2_check
-
-            self.logic[NodeId.Canyon][NodeId.CanyonSunsetPiece44] = ItemPlacementHelpers.need_growth_levels(glide=3)
         else:
             self.logic[START_NODE][NodeId.PitCell] = ItemPlacementHelpers.sp1_check
             self.logic[NodeId.Larxene][NodeId.ScreensBonus] = ItemPlacementHelpers.sp2_check
@@ -135,6 +134,19 @@ def make_graph(graph: LocationGraphBuilder):
         popup(552, CheckLocation.DataLarxeneLostIllusion, [sp, locationType.DataOrg]),
     ])
 
+    canyon_daylight_piece_38 = graph.add_location(NodeId.CanyonDaylightPiece38, [
+        puzzle_piece(130, CheckLocation.CanyonDaylightPiece38, sp, pieces.DaylightPiece),
+    ])
+    solar_sailer_simulation_sunset_piece_3 = graph.add_location(NodeId.SolarSailerSimulationSunsetPiece3, [
+        puzzle_piece(131, CheckLocation.SolarSailerSimulationSunsetPiece3, sp, pieces.SunsetPiece),
+    ])
+    canyon_sunset_piece_44 = graph.add_location(NodeId.CanyonSunsetPiece44, [
+        puzzle_piece(129, CheckLocation.CanyonSunsetPiece44, sp, pieces.SunsetPiece),
+    ])
+    central_computer_core_sunset_piece_46 = graph.add_location(NodeId.CentralComputerCoreSunsetPiece46, [
+        puzzle_piece(132, CheckLocation.CentralComputerCoreSunsetPiece46, sp, pieces.SunsetPiece),
+    ])
+
     graph.register_superboss(data_larxene)
     
     graph.add_edge(pit_cell, pit_cell_chests)
@@ -142,6 +154,11 @@ def make_graph(graph: LocationGraphBuilder):
     graph.add_edge(hallway, hallway_chests)
     graph.add_edge(communications_room, communications_room_chests)
     graph.add_edge(central_computer_core, central_computer_core_chests)
+
+    graph.add_edge(canyon, canyon_daylight_piece_38)
+    graph.add_edge(solar_sailer_bonus, solar_sailer_simulation_sunset_piece_3)
+    graph.add_edge(canyon, canyon_sunset_piece_44)
+    graph.add_edge(central_computer_core, central_computer_core_sunset_piece_46)
 
     if not graph.reverse_rando:
         graph.add_edge(START_NODE, pit_cell)
@@ -159,24 +176,6 @@ def make_graph(graph: LocationGraphBuilder):
         graph.register_first_boss(photon_debugger)
         graph.register_last_story_boss(mcp_bonus)
         graph.register_superboss(larxene)
-
-        # Puzzle pieces (regular graph only for now)
-        canyon_daylight_piece_38 = graph.add_location(NodeId.CanyonDaylightPiece38, [
-            puzzle_piece(130, CheckLocation.CanyonDaylightPiece38, sp, pieces.DaylightPiece),
-        ])
-        solar_sailer_simulation_sunset_piece_3 = graph.add_location(NodeId.SolarSailerSimulationSunsetPiece3, [
-            puzzle_piece(131, CheckLocation.SolarSailerSimulationSunsetPiece3, sp, pieces.SunsetPiece),
-        ])
-        canyon_sunset_piece_44 = graph.add_location(NodeId.CanyonSunsetPiece44, [
-            puzzle_piece(129, CheckLocation.CanyonSunsetPiece44, sp, pieces.SunsetPiece),
-        ])
-        central_computer_core_sunset_piece_46 = graph.add_location(NodeId.CentralComputerCoreSunsetPiece46, [
-            puzzle_piece(132, CheckLocation.CentralComputerCoreSunsetPiece46, sp, pieces.SunsetPiece),
-        ])
-        graph.add_edge(canyon, canyon_daylight_piece_38)
-        graph.add_edge(solar_sailer_bonus, solar_sailer_simulation_sunset_piece_3)
-        graph.add_edge(canyon, canyon_sunset_piece_44)
-        graph.add_edge(central_computer_core, central_computer_core_sunset_piece_46)
     else:
         graph.add_edge(START_NODE, pit_cell)
         graph.add_edge(pit_cell, canyon)
