@@ -1,3 +1,4 @@
+altgraph==0.17.5
 bitstring==3.1.9
 khbr==4.0.5
 kh2fmbr==0.0.1

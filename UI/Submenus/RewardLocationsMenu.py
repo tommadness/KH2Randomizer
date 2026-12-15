@@ -160,8 +160,9 @@ class RewardLocationsMenu(KH2Submenu):
         min_random = self.settings.get(settingkey.STARTING_VISIT_RANDOM_MIN)
         max_random = self.settings.get(settingkey.STARTING_VISIT_RANDOM_MAX)
         if min_random > max_random:
-            self.settings.set(settingkey.STARTING_VISIT_RANDOM_MAX, min_random)
-            self.update_widget(settingkey.STARTING_VISIT_RANDOM_MAX)
+            pass # passing because this is suspected to be causing the need to reload seeds unnecessarily
+            # self.settings.set(settingkey.STARTING_VISIT_RANDOM_MAX, min_random)
+            # self.update_widget(settingkey.STARTING_VISIT_RANDOM_MAX)
 
     def disable_widgets(self):
         self.disable_signal = True

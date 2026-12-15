@@ -902,6 +902,8 @@ class RandomizerSettings:
                 f"Can't set required emblems {self.num_emblems_needed} less than emblems in the pool {self.max_emblems_available}"
             )
 
+        if self.starting_visit_random_range[0] > self.starting_visit_random_range[1]:
+            raise SettingsException(f"Starting visit unlocks min {self.starting_visit_random_range[0]} is bigger than max { self.starting_visit_random_range[1]}")
 
         starting_visit_items_count = 0
         for _, count in self.starting_unlocks_specific.items():
