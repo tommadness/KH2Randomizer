@@ -3813,7 +3813,7 @@ def randomize_settings(real_settings_object: SeedSettings, randomizable_settings
 
     if real_settings_object.get(settingkey.COOP_HINTS_ENABLED) and \
         (settingkey.PROGRESSION_HINTS in randomizable_settings or not real_settings_object.get(settingkey.PROGRESSION_HINTS)):
-        random_choices[settingkey.PROGRESSION_HINTS.name] = True
+        random_choices[settingkey.PROGRESSION_HINTS] = True
 
     for r in randomizable_settings:
         # print(f"{r.name} : {random_choices[r.name]}")

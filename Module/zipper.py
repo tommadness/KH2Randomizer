@@ -26,7 +26,6 @@ from List.location import simulatedtwilighttown as stt, twilighttown
 from Module import hashimage
 from Module.RandomizerSettings import RandomizerSettings
 from Module.battleLevels import BtlvViewer
-from Module.cosmetics import CosmeticsMod
 from Module.hints import Hints, HintData
 from Module.knockbackTypes import KnockbackTypes
 from Module.multiworld import MultiWorldOutput
@@ -121,6 +120,7 @@ def _run_khbr(
 
 
 def _add_cosmetics(out_zip: ZipFile, mod_yml: ModYml, settings: SeedSettings):
+    from Module.cosmetics import CosmeticsMod
     appender = CosmeticsModAppender(out_zip=out_zip, mod_yml=mod_yml)
 
     mod_yml.add_mod_assets(CosmeticsMod.randomize_field2d(settings))

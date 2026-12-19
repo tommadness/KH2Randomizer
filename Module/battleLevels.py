@@ -123,7 +123,7 @@ class BtlvViewer():
             self._make_btlv_vanilla()
             self._variance_btlv()
             if enforce_world_difficulty_scaling:
-                self._enforce_first_visit_lowest_and_twtnw_max(battle_level_random_max)
+                self._enforce_first_visit_lowest_and_twtnw_max()
         elif self.random_option == BattleLevelOption.RANDOM_MAX_50.name:
             battle_level_random_min, battle_level_random_max = battle_level_random_min_max
             self._pure_random_btlv(battle_level_random_min, battle_level_random_max)
