@@ -10,7 +10,8 @@
 * Feel free to go to the [Discord server](https://discord.gg/vKhdwNAmzE) for help with the setup, there is a dedicated #help channel where you can find people to assist you if you're facing any difficulties. (P.S. Please be polite)
 * `You must run the game once` before you start the guide. Otherwise it may not boot up correctly after the randomizer is installed.
 * `VERIFY GAME FILES` through Steam/Epic for Kingdom Hearts 1.5 + 2.5 Remix (v1.0.0.10_WW), they need to be clean/unpatched files for the extraction process to work.
-* If you have EVER installed the KH2 Randomizer before then please check if you have a folder at `C:\Documents\My Games\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (for Steam) or `C:\Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (for Epic) and EMPTY IT. You may have outdated lua files located there.
+* If you have EVER installed the KH2 Randomizer before then please check if you have a folder at `C:\Users\YourName\Documents\My Games\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (for Steam) or `C:\Users\YourName\Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (for Epic) and EMPTY IT. You may have outdated lua files located there.
+  - On Linux with the Steam version, the folder is inside the game's Proton prefix: `~/.local/share/Steam/steamapps/compatdata/2552430/pfx/drive_c/users/steamuser/Documents/My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX/scripts/kh2`. If you use Flatpak or Snap Steam, or the game is on another drive, [this path converter](https://steamvaults.org/tools/proton-path-converter#path=%25USERPROFILE%25%5CDocuments%5CMy+Games%5CKINGDOM+HEARTS+HD+1.5%2B2.5+ReMIX%5Cscripts%5Ckh2&app=2552430) opens with this folder filled in and shows the path for your setup.
 * Unofficial copies of the game are not supported. It is strongly recommended you buy and install the game directly from either the Steam or Epic Games stores.
 
 ## Downloads:

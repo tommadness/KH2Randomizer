@@ -72,7 +72,7 @@ Enter The room's port number into the top box <b> where the x's are</b> and pres
 
 ## Common Pitfalls
 
-- Having an old GOA Lua Script in your `C:\Users\*YourName*\Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` folder.
+- Having an old GOA Lua Script in your `C:\Users\*YourName*\Documents\My Games\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (Steam) or `C:\Users\*YourName*\Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (Epic) folder.
     - Pressing F2 while in game should look like this. ![image](Common_Pitfalls.png)
 - Not having Lua Backend Configured Correctly.
     - To fix this look over the guide at [KH2Rando.com](https://tommadness.github.io/KH2Randomizer/setup/Panacea-ModLoader/). Specifically the Lua Backend Configuration Step.
@@ -119,7 +119,7 @@ This pack will handle logic, received items, checked locations and autotabbing f
 - Why is my HP/MP continuously increasing without stopping?
     - You do not have `JaredWeakStrike/APCompanion` set up correctly. Make sure it is above the GoA ROM Edition Mod in the mod manager.
 - Why is my HP/MP continuously increasing without stopping when I have the APCompanion Mod?
-    - You have a leftover GOA lua script in your `Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\KH2`.
+    - You have a leftover GOA lua script in your `Documents\My Games\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (Steam) or `Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\scripts\kh2` (Epic).
 - Why am I missing worlds/portals in the GoA?
     - You are missing the required visit-locking item to access the world/portal.
 - Why did I not load into the correct visit?
