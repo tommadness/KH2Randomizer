@@ -36,6 +36,7 @@ jobs:
           tests/test_platformutils.py
           tests/test_releaseInfo.py
           tests/test_checkbox_settings.py
+          tests/test_compat.py
 
   windows-package:
     runs-on: windows-2022
